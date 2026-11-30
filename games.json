@@ -122,8 +122,10 @@
     "blurb": "Angry Birds, but it's the boss' inbox that's attacking.",
     "emoji": "😡",
     "added": "2026-11-30",
-    "version": 1,
+    "version": 2,
     "award": null,
+    "updated": "2026-11-30",
+    "thumbnail": "games/thumbs/ayrthon-angry-boss.jpg",
     "photo": "games/photos/ayrthon-angry-boss.jpg"
   }
 ]
