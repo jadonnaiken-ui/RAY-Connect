@@ -110,5 +110,20 @@
     "version": 1,
     "award": null,
     "photo": "games/photos/olushola-you-re-on-mute.jpg"
+  },
+  {
+    "slug": "ayrthon-angry-boss",
+    "title": "Angry Boss",
+    "authors": [
+      "Ayrthon Valenzuela"
+    ],
+    "llm": "Claude",
+    "file": "games/ayrthon-angry-boss.html",
+    "blurb": "Angry Birds, but it's the boss' inbox that's attacking.",
+    "emoji": "😡",
+    "added": "2026-11-30",
+    "version": 1,
+    "award": null,
+    "photo": "games/photos/ayrthon-angry-boss.jpg"
   }
 ]
