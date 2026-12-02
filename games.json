@@ -127,5 +127,21 @@
     "updated": "2026-11-30",
     "thumbnail": "games/thumbs/ayrthon-angry-boss.jpg",
     "photo": "games/photos/ayrthon-angry-boss.jpg"
+  },
+  {
+    "slug": "ellane-the-pawfice-apocalypse",
+    "title": "The Pawfice Apocalypse",
+    "authors": [
+      "Ellane Kotze"
+    ],
+    "llm": "Gemini",
+    "file": "games/ellane-the-pawfice-apocalypse.html",
+    "blurb": "Tuxedo cats run the office—catch 📄 & ☕, dodge 📅 & 🧶, summon Ray AI, survive 60s of purr-chaos!",
+    "emoji": "🎩😼🔥",
+    "added": "2026-12-02",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/ellane-the-pawfice-apocalypse.jpg",
+    "photo": "games/photos/ellane-the-pawfice-apocalypse.jpg"
   }
 ]

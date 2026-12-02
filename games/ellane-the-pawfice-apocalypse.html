@@ -1,0 +1,3616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>The Pawffice Apocalypse</title>
+<style>
+:root {
+  --ink: #232136;
+  --cream: #fff8e9;
+  --pink: #ff8e9e;
+  --purple: #7667c9;
+  --mint: #8bd8bd;
+  --gold: #ffd36b;
+  --cyan: #48e5ff;
+  --blue: #4c7dff;
+  --coral: #f07888;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #383354 0%, #232036 100%);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 12px;
+}
+
+#game {
+  width: min(920px, 100%);
+  background: var(--cream);
+  border: 4px solid #161424;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 0 #161424, 0 24px 48px rgba(0, 0, 0, 0.35);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #efeaff 0%, #dfd6ff 100%);
+  border-bottom: 3px solid var(--ink);
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-weight: 1000;
+  letter-spacing: 0.03em;
+  font-size: clamp(15px, 2.8vw, 22px);
+  line-height: 1.05;
+}
+
+.sub {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
+.stats {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stat {
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px 9px;
+  text-align: center;
+  min-width: 68px;
+  box-shadow: 0 2px 0 rgba(35, 33, 54, 0.14);
+}
+
+.stat small {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.stat b {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.coffee-stat {
+  min-width: 116px;
+  text-align: left;
+}
+
+.coffee-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.coffee-track {
+  width: 100%;
+  height: 11px;
+  background: #ece8f8;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.coffee-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ffb84d 0%, #8c5433 100%);
+  transition: width 0.14s ease, background 0.2s ease;
+}
+
+.coffee-fill.low {
+  background: linear-gradient(90deg, #ff5e7e 0%, #ff9a44 100%);
+}
+
+.chaos-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  z-index: 5;
+  pointer-events: none;
+  background: #fffbeb;
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: clamp(11px, 1.8vw, 13px);
+  font-weight: 950;
+  box-shadow: 0 4px 0 rgba(22, 20, 36, 0.25);
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chaos-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.chaos-toast.printer-alert {
+  background: #ffe4e6;
+  border-color: #9f1239;
+  color: #881337;
+}
+
+.doom-life-bar {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  pointer-events: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 18px;
+  max-width: 92%;
+  text-align: center;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.94) 0%, rgba(185, 28, 28, 0.96) 50%, rgba(127, 29, 29, 0.94) 100%);
+  color: #fef08a;
+  border: 2.5px solid #fb923c;
+  border-radius: 999px;
+  font-weight: 1000;
+  font-size: clamp(12px, 2.2vw, 16px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #180507;
+  box-shadow: 0 5px 0 rgba(24, 5, 7, 0.65), 0 0 18px rgba(239, 68, 68, 0.55);
+}
+
+.doom-life-bar.active {
+  display: flex;
+  animation: doomBarPulse 0.9s infinite alternate ease-in-out;
+}
+
+@keyframes doomBarPulse {
+  0% {
+    filter: brightness(0.95);
+  }
+  100% {
+    filter: brightness(1.12);
+  }
+}
+
+.top-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+button {
+  border: 3px solid #161424;
+  background: var(--gold);
+  border-radius: 13px;
+  padding: 11px 22px;
+  font-weight: 1000;
+  font-size: 15px;
+  box-shadow: 0 4px 0 #161424;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+}
+
+button:hover {
+  filter: brightness(1.03);
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #161424;
+}
+
+#sound, #pause-btn {
+  background: #ffffff;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 11px;
+}
+
+#stage {
+  position: relative;
+  background: #d8f0e8;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+/* Ray AI Pop-Up Intro Spotlight Card */
+#ray-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(37, 99, 235, 0.24) 0%, rgba(15, 23, 42, 0.56) 100%);
+}
+
+#ray-popup.active {
+  display: grid;
+  animation: rayPopIn 0.22s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+
+@keyframes rayPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ray-card-box {
+  background: linear-gradient(145deg, #241359 0%, #173b8c 55%, #086e8a 100%);
+  color: #f0fdff;
+  border: 3.5px solid #67e8f9;
+  border-radius: 22px;
+  padding: 18px 24px;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 9px 0 #110e24, 0 0 34px rgba(72, 229, 255, 0.65);
+}
+
+.ray-badge {
+  display: inline-block;
+  background: rgba(72, 229, 255, 0.18);
+  border: 1.5px solid #67e8f9;
+  color: #a5f3fc;
+  font-size: 10px;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.ray-pop-title {
+  font-weight: 1000;
+  font-size: clamp(19px, 3.6vw, 27px);
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  text-shadow: 0 0 14px rgba(103, 232, 249, 0.85);
+}
+
+.ray-pop-quote {
+  margin-top: 7px;
+  font-size: clamp(13px, 2.2vw, 15.5px);
+  font-weight: 850;
+  color: #e0f2fe;
+}
+
+.ray-pop-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  opacity: 0.92;
+}
+
+/* Major Chaos Event Spotlight Pop-Up */
+#chaos-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(244, 63, 94, 0.24) 0%, rgba(23, 18, 38, 0.62) 100%);
+}
+
+#chaos-popup.active {
+  display: grid;
+  animation: chaosPopIn 0.24s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+}
+
+@keyframes chaosPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-2deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) rotate(0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.chaos-card-box {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #4c0519 0%, #7f1d1d 52%, #9a3412 100%);
+  color: #fff8e9;
+  border: 3.5px solid #ffd36b;
+  border-radius: 22px;
+  padding: 18px 24px;
+  text-align: center;
+  max-width: 455px;
+  width: 100%;
+  box-shadow: 0 9px 0 #161224, 0 0 36px rgba(255, 142, 158, 0.55);
+}
+
+.chaos-card-box.theme-printer {
+  background: linear-gradient(145deg, #3b0764 0%, #881337 55%, #b45309 100%);
+  border-color: #fda4af;
+}
+
+.chaos-card-box.theme-toner {
+  background: linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #581c87 100%);
+  border-color: #c084fc;
+}
+
+.chaos-card-box.theme-coffee {
+  background: linear-gradient(145deg, #451a03 0%, #78350f 55%, #92400e 100%);
+  border-color: #fcd34d;
+}
+
+.chaos-card-box.theme-nap {
+  background: linear-gradient(145deg, #2e1065 0%, #4c1d95 55%, #6d28d9 100%);
+  border-color: #ddd6fe;
+}
+
+.chaos-badge {
+  display: inline-block;
+  background: rgba(255, 211, 107, 0.2);
+  border: 1.5px solid #ffd36b;
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.chaos-pop-icon {
+  font-size: 32px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+  display: inline-block;
+  animation: chaosIconBounce 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes chaosIconBounce {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+
+.chaos-pop-title {
+  font-weight: 1000;
+  font-size: clamp(19px, 3.6vw, 26px);
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  text-shadow: 0 3px 0 rgba(22, 18, 36, 0.65);
+}
+
+.chaos-pop-quote {
+  margin-top: 7px;
+  font-size: clamp(13px, 2.2vw, 15px);
+  font-weight: 850;
+  color: #fffbeb;
+}
+
+.chaos-pop-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 850;
+  color: #fde68a;
+  opacity: 0.95;
+}
+
+/* Active Sweep Top Banner */
+#ray-banner {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translate(-50%, -14px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(135deg, #2d1b69 0%, #1d4ed8 52%, #0891b2 100%);
+  color: #f0fdff;
+  border: 3px solid #8cf7ff;
+  border-radius: 16px;
+  padding: 8px 18px;
+  text-align: center;
+  box-shadow: 0 6px 0 #141226, 0 0 24px rgba(72, 229, 255, 0.55);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  max-width: 90%;
+}
+
+#ray-banner.active {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#ray-banner .ray-title {
+  font-weight: 1000;
+  font-size: clamp(12.5px, 2vw, 16px);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(140, 247, 255, 0.85);
+}
+
+#ray-banner .ray-quote {
+  font-size: 11px;
+  font-weight: 800;
+  color: #c7f9ff;
+  margin-top: 2px;
+}
+
+/* Start / Pause / Game Over Overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 12, 24, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  color: #ffffff;
+  z-index: 10;
+}
+
+.overlay.dark-scene-overlay {
+  background: rgba(9, 7, 15, 0.46);
+  backdrop-filter: none;
+}
+
+.panel {
+  max-width: 600px;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 211, 107, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(72, 229, 255, 0.18) 0%, transparent 40%),
+    linear-gradient(175deg, #1b182b 0%, #141222 55%, #231938 100%);
+  color: #f8f5ff;
+  border: 3.5px solid #ffd36b;
+  border-radius: 24px;
+  padding: 20px 22px;
+  box-shadow: 0 9px 0 #090812, 0 18px 38px rgba(4, 3, 10, 0.65);
+}
+
+.title-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffd36b;
+  color: #161424;
+  border: 2px solid #090812;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 1000;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  box-shadow: 0 3px 0 rgba(9, 8, 18, 0.45);
+}
+
+.panel.collapse-panel {
+  background: #090811;
+  color: #f8fafc;
+  border-color: #f97316;
+  padding: 14px 16px;
+  max-width: 620px;
+  max-height: 100%;
+  overflow-y: auto;
+  box-shadow: 0 0 36px rgba(249, 115, 22, 0.55), 7px 7px 0 #18070a;
+}
+
+.panel.collapse-panel h1 {
+  display: inline-block;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #dc2626;
+  background-color: #ffffff;
+  border: 4px solid #dc2626;
+  border-radius: 12px;
+  padding: 5px 15px;
+  margin: 0 0 6px;
+  font-size: clamp(22px, 4.2vw, 34px);
+  transform: rotate(-3deg);
+  letter-spacing: 0.05em;
+  text-shadow: none;
+  filter: none;
+  animation: none;
+  box-shadow: 0 4px 0 rgba(220, 38, 38, 0.35);
+}
+
+.panel.collapse-panel p {
+  color: #000000;
+}
+
+.termination-email {
+  margin: 8px 0 8px;
+  text-align: left;
+  background: #ffffff;
+  border: 2.5px solid #dc2626;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.email-headers {
+  background: #ffffff;
+  border-bottom: 1.5px solid #e2e8f0;
+  padding-bottom: 6px;
+  margin-bottom: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #000000;
+}
+
+.email-headers b {
+  color: #000000;
+}
+
+.email-subject {
+  background: #090811;
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 950;
+  margin-bottom: 7px;
+  letter-spacing: 0.01em;
+}
+
+.email-body {
+  background: #ffffff;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #000000;
+}
+
+.email-body p {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  color: #000000;
+}
+
+.email-cats-note {
+  margin: 7px 0;
+  padding: 7px 10px;
+  background: #ffffff;
+  border: 1.5px solid #dc2626;
+  border-left: 4px solid #dc2626;
+  border-radius: 8px;
+  font-style: italic;
+  color: #dc2626;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.email-cats-note b {
+  color: #b91c1c;
+}
+
+.email-signoff {
+  margin-top: 6px;
+  padding: 6px 9px;
+  background: #090811;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 850;
+  color: #dc2626;
+  line-height: 1.32;
+}
+
+.email-signoff b {
+  color: #ffffff;
+}
+
+.collapse-stats-footer {
+  margin: 8px 0 6px;
+  padding: 7px 11px;
+  background: #090811;
+  border: 2px solid #dc2626;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.collapse-stats-footer b {
+  color: #38bdf8;
+}
+
+.collapse-stats-footer span {
+  color: #e2e8f0;
+}
+
+h1 {
+  font-size: clamp(28px, 5.8vw, 46px);
+  line-height: 0.94;
+  margin: 0 0 8px;
+  font-weight: 1000;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde047 30%, #fb923c 65%, #dc2626 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 3px 0 #450a0a)
+    drop-shadow(0 -3px 10px rgba(249, 115, 22, 0.85))
+    drop-shadow(0 0 22px rgba(239, 68, 68, 0.85));
+  animation: apocalypseTitleFlicker 1.6s infinite alternate ease-in-out;
+}
+
+@keyframes apocalypseTitleFlicker {
+  0% {
+    filter:
+      drop-shadow(0 3px 0 #450a0a)
+      drop-shadow(0 -2px 9px rgba(249, 115, 22, 0.78))
+      drop-shadow(0 0 18px rgba(220, 38, 38, 0.75));
+  }
+  50% {
+    filter:
+      drop-shadow(0 3px 0 #450a0a)
+      drop-shadow(0 -5px 14px rgba(251, 146, 60, 0.95))
+      drop-shadow(0 0 26px rgba(239, 68, 68, 0.95));
+  }
+  100% {
+    filter:
+      drop-shadow(0 3px 0 #450a0a)
+      drop-shadow(0 -3px 11px rgba(234, 179, 8, 0.85))
+      drop-shadow(0 0 22px rgba(185, 28, 28, 0.88));
+  }
+}
+
+.panel p {
+  line-height: 1.4;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #e6e0f7;
+}
+
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 14px;
+}
+
+.roster-card {
+  background: linear-gradient(180deg, #25213b 0%, #191629 100%);
+  color: #f8f5ff;
+  border: 2.5px solid #4c4470;
+  border-radius: 15px;
+  padding: 6px 6px 8px;
+  text-align: center;
+  box-shadow: 0 4px 0 #0c0a16;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.roster-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #0c0a16;
+}
+
+.roster-card.ray-roster {
+  background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
+  border-color: #48e5ff;
+  box-shadow: 0 4px 0 #080d1c;
+}
+
+.roster-canvas {
+  display: block;
+  width: 100%;
+  max-width: 116px;
+  height: 76px;
+  margin: 0 auto 3px;
+}
+
+.roster-name {
+  font-weight: 1000;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #fff8e9;
+}
+
+.roster-role {
+  font-size: 10px;
+  font-weight: 750;
+  color: #cfc7e8;
+  opacity: 0.9;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+#start {
+  background: linear-gradient(180deg, #ffe38a 0%, #ffbe3b 100%);
+  padding: 12px 26px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 0 #090812, 0 0 20px rgba(255, 211, 107, 0.45);
+}
+
+#tip {
+  padding: 9px 14px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 850;
+  background: #171526;
+  color: #e9e2ff;
+  border-top: 2px solid #353052;
+  line-height: 1.35;
+}
+
+@media (max-width: 680px) {
+  .roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roster-canvas {
+    height: 66px;
+  }
+  .stat {
+    min-width: 56px;
+    padding: 4px 6px;
+  }
+  .stat b {
+    font-size: 16px;
+  }
+  .coffee-stat {
+    min-width: 94px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+  <header>
+    <div class="brand-group">
+      <div class="brand">🐾 THE PAWFFICE APOCALYPSE</div>
+      <div class="sub">CORPORATE FELINE SURVIVAL • v2.1 ARCADE EDITION</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <small>SCORE</small>
+        <b id="score">0</b>
+      </div>
+      <div class="stat">
+        <small>STREAK</small>
+        <b id="streak">0/8</b>
+      </div>
+      <div class="stat coffee-stat">
+        <div class="coffee-head">
+          <span>☕ COFFEE</span>
+          <span id="coffee-pct">100%</span>
+        </div>
+        <div class="coffee-track">
+          <div class="coffee-fill" id="coffee-fill"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <small>TIME</small>
+        <b id="time">60</b>
+      </div>
+      <div class="stat">
+        <small>CHAOS</small>
+        <b id="lives">♥♥♥</b>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="pause-btn" title="Pause / Resume (P)">⏸ PAUSE</button>
+      <button id="sound" title="Toggle Sound">🔊 SOUND</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="c" width="900" height="540"></canvas>
+
+    <div class="doom-life-bar" id="doom-life-bar" role="alert" aria-live="assertive">
+      <span>🔥</span>
+      <span>ONE LIFE LEFT • EVERYTHING IS DOOMED</span>
+      <span>🔥</span>
+    </div>
+
+    <div class="chaos-toast" id="chaos-toast" aria-live="polite">🖨️ Printer hums nervously...</div>
+
+    <!-- Dramatic Ray AI Pop-Up Intro Card -->
+    <div id="ray-popup" role="dialog" aria-live="assertive">
+      <div class="ray-card-box">
+        <div class="ray-badge">🤖 AUTONOMOUS FELINE OVERRIDE</div>
+        <div class="ray-pop-title">RAY AI ASSISTANT ACTIVATED</div>
+        <div class="ray-pop-quote" id="ray-pop-quote">Ray AI has entered the chat.</div>
+        <div class="ray-pop-sub">Pausing chaos for deployment • Clearing tasks &amp; hazards next!</div>
+      </div>
+    </div>
+
+    <!-- Dramatic Major Chaos Event Pop-Up Card -->
+    <div id="chaos-popup" role="dialog" aria-live="assertive">
+      <div class="chaos-card-box" id="chaos-card-box">
+        <div class="chaos-badge" id="chaos-badge">🚨 UNSCHEDULED OFFICE DISASTER</div>
+        <div class="chaos-pop-icon" id="chaos-pop-icon">🖨️💥</div>
+        <div class="chaos-pop-title" id="chaos-pop-title">PRINTER JAMMED!</div>
+        <div class="chaos-pop-quote" id="chaos-pop-quote">COO Biscuit sat on the printer tray.</div>
+        <div class="chaos-pop-sub" id="chaos-pop-sub">Pausing clock • Shredded paperwork incoming!</div>
+      </div>
+    </div>
+
+    <!-- Active 2s Sweep Banner -->
+    <div id="ray-banner" role="status" aria-live="polite">
+      <div class="ray-title">⚡ RAY AI SWEEP IN PROGRESS ⚡</div>
+      <div class="ray-quote" id="ray-quote">Ray AI has entered the chat.</div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <div class="title-kicker">🎩 BLACK-TIE FELINE BUREAUCRACY</div>
+        <h1>THE PAWFFICE<br>APOCALYPSE</h1>
+        <p><b>Three tuxedoed executive cats. One underpaid human. One futuristic AI rescue bot.</b></p>
+        <p>Move your inbox tray with <b>← →</b> or <b>A / D</b>, or drag on touch/mouse. Catch <b>📄 paperwork</b> &amp; <b>☕ coffee</b>; dodge <b>📅 meetings</b> &amp; <b>🧶 yarn</b>.</p>
+
+        <div class="roster-grid" aria-label="Executive Cats and Ray AI Assistant">
+          <div class="roster-card">
+            <canvas class="roster-canvas" id="rc-ceo" width="120" height="82"></canvas>
+            <div class="roster-name">CEO WHISKERS</div>
+            <div class="roster-role">Vanishes &amp; reappears in surprise spots</div>
+          </div>
+          <div class="roster-card">
+            <canvas class="roster-canvas" id="rc-cfo" width="120" height="82"></canvas>
+            <div class="roster-name">CFO PICKLES</div>
+            <div class="roster-role">Hoards &amp; flings extra paperwork</div>
+          </div>
+          <div class="roster-card">
+            <canvas class="roster-canvas" id="rc-coo" width="120" height="82"></canvas>
+            <div class="roster-name">COO BISCUIT</div>
+            <div class="roster-role">Wanders, naps &amp; blocks lanes</div>
+          </div>
+          <div class="roster-card ray-roster">
+            <canvas class="roster-canvas" id="rc-ray" width="120" height="82"></canvas>
+            <div class="roster-name">RAY AI BOT ⚡</div>
+            <div class="roster-role">8-catch streak clears tasks &amp; hazards</div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="start">START THE WORKDAY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tip">
+    CATCH 📄 + ☕ • 8 STREAK = RAY AI ⚡ • DODGE 📅 + 🧶 • SURVIVE 60 SECONDS
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const rayPopup = document.getElementById('ray-popup');
+  const rayPopQuoteEl = document.getElementById('ray-pop-quote');
+  const chaosPopup = document.getElementById('chaos-popup');
+  const chaosCardBox = document.getElementById('chaos-card-box');
+  const chaosBadgeEl = document.getElementById('chaos-badge');
+  const chaosPopIconEl = document.getElementById('chaos-pop-icon');
+  const chaosPopTitleEl = document.getElementById('chaos-pop-title');
+  const chaosPopQuoteEl = document.getElementById('chaos-pop-quote');
+  const chaosPopSubEl = document.getElementById('chaos-pop-sub');
+  const rayBanner = document.getElementById('ray-banner');
+  const rayQuoteEl = document.getElementById('ray-quote');
+  const chaosToastEl = document.getElementById('chaos-toast');
+  const doomLifeBarEl = document.getElementById('doom-life-bar');
+  const pauseBtn = document.getElementById('pause-btn');
+  const tipEl = document.getElementById('tip');
+
+  const rcCeo = document.getElementById('rc-ceo');
+  const rcCfo = document.getElementById('rc-cfo');
+  const rcCoo = document.getElementById('rc-coo');
+  const rcRay = document.getElementById('rc-ray');
+
+  const scoreEl = document.getElementById('score');
+  const streakEl = document.getElementById('streak');
+  const timeEl = document.getElementById('time');
+  const livesEl = document.getElementById('lives');
+  const coffeePctEl = document.getElementById('coffee-pct');
+  const coffeeFillEl = document.getElementById('coffee-fill');
+
+  // Shared rounded rectangle helper
+  function roundRectPath(c, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  // Core game state
+  let running = false;
+  let paused = false;
+  let mode = 'home'; // 'home' | 'playing' | 'paused' | 'gameover'
+  let score = 0;
+  let lives = 3;
+  let left = 60;
+  let elapsed = 0;
+  let previewTime = 0;
+  let last = 0;
+  let spawn = 0;
+  let streak = 0;
+  let coffee = 100;
+  let shakeTimer = 0;
+  let shakePower = 0;
+  let statusMessage = 'The printer is making threats again.';
+  let statusTimer = 0;
+  let toastTimer = 0;
+  let eventCooldown = 5.4;
+  let doomBarTimer = 0;
+  let doomBarShownForOneLife = false;
+
+  // Broken Printer & Chaotic Breakdown state
+  const PRINTER_REPAIR_GOAL = 4;
+  const PRINTER_MAX_DURATION = 8.8;
+  const printerState = {
+    broken: false,
+    timer: 0,
+    scrapProgress: 0,
+    x: 615,
+    y: 126,
+    smokeTimer: 0,
+    shakePhase: 0,
+    breakerName: 'COO Biscuit'
+  };
+
+  // Ray AI Assistant power-up state:
+  // 1) 'intro' pop-up spotlight (~4.6s, matching disaster pop-ups) pausing timer & falling items while introducing Ray AI
+  // 2) 'sweeping' active 2.0s run clearing tasks & hazards across the office
+  const RAY_STREAK_TARGET = 8;
+  const RAY_INTRO_DURATION = 4.6;
+  const RAY_SWEEP_DURATION = 2.0;
+
+  const rayQuotes = [
+    'Ray AI has entered the chat.',
+    'Your workload has been optimized.',
+    'Tasks: consider them handled.',
+    'Operational sanity temporarily restored.'
+  ];
+  let rayQuoteIndex = 0;
+  let currentRayQuote = rayQuotes[0];
+
+  const rayAI = {
+    phase: 'idle', // 'idle' | 'intro' | 'sweeping'
+    timer: 0,
+    x: 450,
+    y: 255,
+    zapCooldown: 0,
+    beamTarget: null,
+    angle: 0
+  };
+
+  // Spotlight pause state for major chaos events (pauses timer/spawning/falling items briefly)
+  const CHAOS_SPOTLIGHT_DURATION = 4.6;
+  const MEETING_STAMPEDE_SPOTLIGHT_DURATION = 6.2;
+  const chaosSpotlight = {
+    active: false,
+    timer: 0,
+    pendingType: null,
+    pendingMeta: null
+  };
+
+  // Player inbox tray
+  const player = {
+    x: 450,
+    y: 476,
+    w: 118,
+    h: 36
+  };
+
+  // Three Executive Cats
+  const cats = {
+    ceo: {
+      name: 'CEO WHISKERS',
+      homeX: 145,
+      x: 145,
+      y: 162,
+      hidden: false,
+      stateTimer: 4.5,
+      poofFlash: 0,
+      bubble: '',
+      bubbleTimer: 0
+    },
+    cfo: {
+      name: 'CFO PICKLES',
+      homeX: 450,
+      x: 450,
+      y: 162,
+      hoardCount: 0,
+      actionTimer: 5.5,
+      flingAnim: 0,
+      bubble: '',
+      bubbleTimer: 0
+    },
+    coo: {
+      name: 'COO BISCUIT',
+      homeX: 755,
+      x: 755,
+      y: 162,
+      dir: -1,
+      napping: false,
+      napTimer: 5.0,
+      blockZone: null,
+      bubble: '',
+      bubbleTimer: 0
+    }
+  };
+
+  let items = [];
+  let particles = [];
+  let popups = [];
+  let keys = {};
+  let muted = false;
+  let audio = null;
+
+  const good = ['📄', '☕'];
+  const bad = ['📅', '🧶'];
+
+  // Web Audio synthesizer
+  function beep(freq = 440, dur = 0.08, type = 'sine', gainVal = 0.07) {
+    if (muted) return;
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') {
+        audio.resume();
+      }
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(gainVal, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+      o.connect(g);
+      g.connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + dur);
+    } catch (e) {
+      // Ignore audio errors in sandboxed frames
+    }
+  }
+
+  function playRayIntroSound() {
+    beep(440, 0.09, 'triangle', 0.08);
+    setTimeout(() => beep(587.33, 0.09, 'triangle', 0.08), 80);
+    setTimeout(() => beep(783.99, 0.12, 'sine', 0.09), 160);
+    setTimeout(() => beep(1046.5, 0.22, 'sine', 0.09), 250);
+  }
+
+  function playPrinterBreakSound() {
+    beep(190, 0.11, 'sawtooth', 0.075);
+    setTimeout(() => beep(125, 0.14, 'square', 0.07), 90);
+    setTimeout(() => beep(92, 0.2, 'sawtooth', 0.075), 190);
+  }
+
+  function playPrinterFixSound() {
+    beep(523.25, 0.08, 'triangle', 0.075);
+    setTimeout(() => beep(659.25, 0.08, 'triangle', 0.075), 85);
+    setTimeout(() => beep(880, 0.16, 'sine', 0.085), 170);
+  }
+
+  function playDunDunDunAndMeow() {
+    if (muted) return;
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') {
+        audio.resume();
+      }
+      const now = audio.currentTime;
+
+      // Dramatic "dun-dun-dun" failure motif
+      const notes = [
+        { freq: 146.83, start: 0.0, dur: 0.2 },
+        { freq: 138.59, start: 0.24, dur: 0.2 },
+        { freq: 110.0, start: 0.48, dur: 0.46 }
+      ];
+
+      notes.forEach(n => {
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        osc.frequency.exponentialRampToValueAtTime(n.freq * 0.92, now + n.start + n.dur);
+
+        gain.gain.setValueAtTime(0.001, now + n.start);
+        gain.gain.linearRampToValueAtTime(0.11, now + n.start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+      });
+
+      // Cat "meow" right after the dun-dun-dun
+      const meowStart = now + 0.98;
+      const meowDur = 0.52;
+      const meowOsc = audio.createOscillator();
+      const meowFilter = audio.createBiquadFilter();
+      const meowGain = audio.createGain();
+
+      meowOsc.type = 'triangle';
+      meowOsc.frequency.setValueAtTime(520, meowStart);
+      meowOsc.frequency.exponentialRampToValueAtTime(760, meowStart + 0.14);
+      meowOsc.frequency.exponentialRampToValueAtTime(410, meowStart + meowDur);
+
+      meowFilter.type = 'bandpass';
+      meowFilter.frequency.setValueAtTime(1150, meowStart);
+      meowFilter.frequency.linearRampToValueAtTime(780, meowStart + meowDur);
+      meowFilter.Q.value = 3.2;
+
+      meowGain.gain.setValueAtTime(0.001, meowStart);
+      meowGain.gain.linearRampToValueAtTime(0.11, meowStart + 0.08);
+      meowGain.gain.exponentialRampToValueAtTime(0.001, meowStart + meowDur);
+
+      meowOsc.connect(meowFilter);
+      meowFilter.connect(meowGain);
+      meowGain.connect(audio.destination);
+      meowOsc.start(meowStart);
+      meowOsc.stop(meowStart + meowDur + 0.03);
+    } catch (e) {
+      // Ignore audio errors in sandboxed frames
+    }
+  }
+
+  function showChaosToast(msg, isPrinterAlert = false, dur = 2.8) {
+    chaosToastEl.textContent = msg;
+    chaosToastEl.classList.toggle('printer-alert', isPrinterAlert);
+    chaosToastEl.classList.add('show');
+    toastTimer = dur;
+  }
+
+  function setStatus(msg, dur = 3.2, isPrinterAlert = false) {
+    statusMessage = msg;
+    statusTimer = dur;
+    showChaosToast(msg, isPrinterAlert, Math.min(3.2, dur));
+  }
+
+  function addPopup(x, y, text, color = '#232136', scale = 1) {
+    popups.push({
+      x: Math.max(55, Math.min(845, x)),
+      y: Math.max(95, Math.min(470, y)),
+      text,
+      color,
+      scale,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  function triggerShake(power = 7, frames = 14) {
+    shakePower = Math.max(shakePower, power);
+    shakeTimer = Math.max(shakeTimer, frames);
+  }
+
+  function setCatBubble(catObj, text, dur = 2.4) {
+    catObj.bubble = text;
+    catObj.bubbleTimer = dur;
+  }
+
+  function resetStreak(reasonText = '') {
+    if (streak > 0 && reasonText) {
+      addPopup(player.x, player.y - 36, reasonText, '#b83252', 0.95);
+    }
+    streak = 0;
+  }
+
+  function hideRayUI() {
+    rayPopup.classList.remove('active');
+    rayBanner.classList.remove('active');
+  }
+
+  function hideChaosSpotlightUI() {
+    chaosPopup.classList.remove('active');
+  }
+
+  function syncDoomLifeBar() {
+    const showDoom = mode === 'playing' && lives === 1 && doomBarTimer > 0;
+    doomLifeBarEl.classList.toggle('active', showDoom);
+  }
+
+  function triggerOneLifeDoomBar() {
+    if (lives === 1 && !doomBarShownForOneLife) {
+      doomBarShownForOneLife = true;
+      doomBarTimer = 4.0;
+      syncDoomLifeBar();
+    }
+  }
+
+  function playChaosEventSting(kind = 'alert') {
+    if (kind === 'printer') {
+      playPrinterBreakSound();
+      return;
+    }
+    if (kind === 'coffee') {
+      beep(310, 0.11, 'square', 0.068);
+      setTimeout(() => beep(233, 0.13, 'square', 0.068), 95);
+      setTimeout(() => beep(174, 0.2, 'sawtooth', 0.072), 195);
+      return;
+    }
+    if (kind === 'nap') {
+      beep(392, 0.14, 'triangle', 0.068);
+      setTimeout(() => beep(293.66, 0.22, 'triangle', 0.07), 130);
+      return;
+    }
+    // Dramatic chaos alert siren/chord
+    beep(240, 0.1, 'sawtooth', 0.072);
+    setTimeout(() => beep(320, 0.1, 'triangle', 0.072), 95);
+    setTimeout(() => beep(185, 0.14, 'sawtooth', 0.076), 190);
+    setTimeout(() => beep(440, 0.18, 'sine', 0.065), 295);
+  }
+
+  function openChaosSpotlight(config) {
+    streak = 0;
+    chaosSpotlight.active = true;
+    chaosSpotlight.timer = config.duration || CHAOS_SPOTLIGHT_DURATION;
+    chaosSpotlight.pendingType = config.type;
+    chaosSpotlight.pendingMeta = config.meta || {};
+
+    chaosCardBox.className = 'chaos-card-box';
+    if (config.themeClass) {
+      chaosCardBox.classList.add(config.themeClass);
+    }
+
+    chaosBadgeEl.textContent = config.badge || '🚨 UNSCHEDULED OFFICE DISASTER';
+    chaosPopIconEl.textContent = config.icon || '💥';
+    chaosPopTitleEl.textContent = config.title || 'CHAOS ALERT!';
+    chaosPopQuoteEl.textContent = config.quote || 'The office is losing composure.';
+    chaosPopSubEl.textContent = config.sub || 'Pausing clock • Brace your inbox tray!';
+
+    chaosPopup.classList.add('active');
+    triggerShake(6.5, 12);
+    playChaosEventSting(config.sting || 'alert');
+    setStatus(`${config.title}: ${config.quote}`, 3.5, config.type === 'printer');
+    updateHud();
+  }
+
+  function activateChaosEventPayload(type, meta = {}) {
+    if (type === 'printer') {
+      const culpritIsCOO = meta.culpritIsCOO ?? Math.random() < 0.55;
+      const breakerLabel = culpritIsCOO ? 'COO Biscuit' : 'CEO Whiskers';
+      const reason = culpritIsCOO ? 'sat directly on the printer' : 'kicked the printer out of spite';
+
+      if (culpritIsCOO) {
+        setCatBubble(cats.coo, 'Oops... heavy butt!', 2.4);
+      } else {
+        setCatBubble(cats.ceo, 'Stress-testing the tray!', 2.4);
+      }
+
+      printerState.broken = true;
+      printerState.timer = PRINTER_MAX_DURATION;
+      printerState.scrapProgress = 0;
+      printerState.breakerName = breakerLabel;
+      printerState.smokeTimer = 0.05;
+      burst(printerState.x, printerState.y + 12, '#fb7185', 16);
+      burst(printerState.x, printerState.y + 12, '#cbd5e1', 12);
+      addPopup(printerState.x, printerState.y - 16, '💥 PRINTER BROKE!', '#be123c', 1.15);
+      setStatus(
+        `${breakerLabel} ${reason}! Catch 4 scraps (🧾/✂️) or 🔧 to fix!`,
+        3.8,
+        true
+      );
+
+      spawnItem({
+        x: Math.max(120, Math.min(780, printerState.x + (Math.random() - 0.5) * 220)),
+        y: -30,
+        v: 2.35,
+        emoji: '🔧',
+        good: true,
+        kind: 'wrench',
+        wobbleAmp: 1.4,
+        wobbleFreq: 3.2,
+        phase: Math.random() * Math.PI * 2,
+        rot: 0
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const scraps = ['🧾', '✂️', '📑'];
+        spawnItem({
+          x: Math.max(85, Math.min(815, printerState.x + (i - 1) * 115)),
+          y: -35 - i * 30,
+          v: 2.35 + (60 - left) * 0.03,
+          emoji: scraps[i % scraps.length],
+          good: true,
+          kind: 'scrap',
+          wobbleAmp: 3.8,
+          wobbleFreq: 6.8,
+          phase: i * 1.3,
+          rot: (Math.random() - 0.5) * 0.5
+        });
+      }
+      return;
+    }
+
+    if (type === 'toner') {
+      setCatBubble(cats.cfo, 'Magenta is a mood!', 2.2);
+      setStatus('TONER TORNADO! CFO Pickles tried printing in pure ink!', 3.2);
+      for (let i = 0; i < 3; i++) {
+        spawnItem({
+          x: 110 + i * 320 + (Math.random() - 0.5) * 90,
+          y: -35 - i * 35,
+          v: 2.45 + (60 - left) * 0.032,
+          emoji: i === 1 ? '☕' : '🖤',
+          good: i === 1,
+          kind: i === 1 ? 'coffee' : 'ink',
+          wobbleAmp: 2.7,
+          wobbleFreq: 4.5,
+          phase: i * 1.1,
+          rot: 0
+        });
+      }
+      addPopup(450, 120, '🖤 TONER TORNADO!', '#312e81', 1.1);
+      return;
+    }
+
+    if (type === 'meetings') {
+      setCatBubble(cats.ceo, 'Let’s circle back!', 2.2);
+      setStatus('MEETING STAMPEDE! Dodge the wobbly calendar invites!', 3.2);
+      for (let i = 0; i < 3; i++) {
+        spawnItem({
+          x: 150 + i * 280 + (Math.random() - 0.5) * 70,
+          y: -30 - i * 36,
+          v: 2.6 + (60 - left) * 0.034,
+          emoji: '📅',
+          good: false,
+          kind: 'meeting',
+          wobbleAmp: 2.1,
+          wobbleFreq: 5.0,
+          phase: i * 0.9,
+          rot: 0.12
+        });
+      }
+      addPopup(450, 120, '📅 MEETING STAMPEDE!', '#be123c', 1.1);
+      return;
+    }
+
+    if (type === 'yarn') {
+      setCatBubble(cats.ceo, 'Team-building yarn!', 2.2);
+      setStatus('YARN AVALANCHE! CEO Whiskers unleashed rolling 🧶 chaos!', 3.2);
+      for (let i = 0; i < 3; i++) {
+        spawnItem({
+          x: 130 + i * 310 + (Math.random() - 0.5) * 80,
+          y: -30 - i * 32,
+          v: 2.55 + (60 - left) * 0.034,
+          emoji: '🧶',
+          good: false,
+          kind: 'yarn',
+          wobbleAmp: 2.9,
+          wobbleFreq: 5.6,
+          phase: i * 1.4,
+          rot: -0.15
+        });
+      }
+      addPopup(450, 120, '🧶 YARN AVALANCHE!', '#db2777', 1.1);
+      return;
+    }
+
+    if (type === 'cfo_flurry') {
+      const lowCoffeeBoost = coffee < 35;
+      cats.cfo.flingAnim = 0.55;
+      const flingCount = lowCoffeeBoost ? 3 : 2;
+      for (let i = 0; i < flingCount; i++) {
+        spawnItem({
+          x: Math.max(80, Math.min(820, cats.cfo.x + (i - 0.5) * 95)),
+          y: 190 + i * 16,
+          v: 2.65 + (60 - left) * 0.032,
+          emoji: printerState.broken ? '🧾' : '📄',
+          good: true,
+          kind: printerState.broken ? 'scrap' : 'paper',
+          wobbleAmp: printerState.broken ? 3.5 : 0,
+          wobbleFreq: printerState.broken ? 6.2 : 0,
+          phase: i,
+          fromCFO: true,
+          rot: (Math.random() - 0.5) * 0.45
+        });
+      }
+      cats.cfo.hoardCount = Math.max(0, cats.cfo.hoardCount - 1);
+      setCatBubble(cats.cfo, 'Audit release! Catch!', 2.3);
+      setStatus('CFO Pickles audited your inbox and flung extra paperwork!', 3.2);
+      return;
+    }
+
+    if (type === 'coffee_crisis') {
+      const lowCoffeeBoost = coffee < 35;
+      coffee = Math.max(0, coffee - (lowCoffeeBoost ? 14 : 10));
+      spawnItem({
+        x: 140 + Math.random() * 620,
+        y: -30,
+        v: 2.7 + (60 - left) * 0.035,
+        emoji: '☕',
+        good: true,
+        kind: 'coffee',
+        fromCFO: false,
+        rot: 0
+      });
+      setStatus('COFFEE EMERGENCY! Executives are running on fumes!', 3.2);
+      addPopup(450, 115, '☕ COFFEE EMERGENCY!', '#b45309', 1.15);
+      return;
+    }
+
+    if (type === 'coo_nap') {
+      cats.coo.napping = true;
+      cats.coo.napTimer = 3.8;
+      cats.coo.blockZone = {
+        x: Math.max(120, Math.min(780, cats.coo.x)),
+        y: 422,
+        w: 114,
+        h: 26,
+        timer: 3.8
+      };
+      setCatBubble(cats.coo, 'Floor nap... do not disturb.', 2.4);
+      setStatus('COO NAP BLOCKADE! Biscuit is blocking the lower aisle!', 3.2);
+      addPopup(cats.coo.x, 405, '💤 NAP BLOCKADE!', '#5b21b6', 1.1);
+    }
+  }
+
+  function updateChaosSpotlight(secDt) {
+    if (!chaosSpotlight.active) return;
+
+    chaosSpotlight.timer -= secDt;
+    if (chaosSpotlight.timer <= 0) {
+      const pendingType = chaosSpotlight.pendingType;
+      const pendingMeta = chaosSpotlight.pendingMeta;
+      chaosSpotlight.active = false;
+      chaosSpotlight.timer = 0;
+      chaosSpotlight.pendingType = null;
+      chaosSpotlight.pendingMeta = null;
+
+      hideChaosSpotlightUI();
+      activateChaosEventPayload(pendingType, pendingMeta);
+      updateHud();
+    }
+  }
+
+  function breakPrinter(breakerLabel = 'COO Biscuit', reason = 'sat on the printer') {
+    const culpritIsCOO = breakerLabel.includes('COO');
+    openChaosSpotlight({
+      type: 'printer',
+      themeClass: 'theme-printer',
+      badge: '🖨️ HARDWARE MELTDOWN ALERT',
+      icon: '🖨️💥',
+      title: 'PRINTER JAMMED & BROKEN!',
+      quote: `${breakerLabel} ${reason}. All falling sheets are now shredded scraps!`,
+      sub: 'Pausing clock • Catch 4 scraps (🧾/✂️) or 🔧 to repair!',
+      sting: 'printer',
+      duration: 4.8,
+      meta: { culpritIsCOO }
+    });
+  }
+
+  function fixPrinter(sourceLabel = 'PRINTER FIXED!') {
+    if (!printerState.broken && printerState.scrapProgress === 0) return;
+    printerState.broken = false;
+    printerState.timer = 0;
+    printerState.scrapProgress = 0;
+    score += 25;
+    playPrinterFixSound();
+    burst(printerState.x, printerState.y + 10, '#34d399', 18);
+    burst(printerState.x, printerState.y + 10, '#67e8f9', 12);
+    addPopup(printerState.x, printerState.y - 14, `${sourceLabel} +25`, '#047857', 1.2);
+    setStatus('Printer fixed! Normal 📄 paperwork restored!', 3.2, false);
+    chaosToastEl.classList.remove('printer-alert');
+  }
+
+  function reset() {
+    score = 0;
+    lives = 3;
+    left = 60;
+    elapsed = 0;
+    spawn = 0;
+    streak = 0;
+    coffee = 100;
+    shakeTimer = 0;
+    shakePower = 0;
+    paused = false;
+    toastTimer = 0;
+    eventCooldown = 5.2;
+    doomBarTimer = 0;
+    doomBarShownForOneLife = false;
+    statusMessage = 'The printer is making threats again.';
+    statusTimer = 4.0;
+    chaosToastEl.classList.remove('show', 'printer-alert');
+
+    printerState.broken = false;
+    printerState.timer = 0;
+    printerState.scrapProgress = 0;
+    printerState.smokeTimer = 0;
+    printerState.shakePhase = 0;
+    printerState.breakerName = 'COO Biscuit';
+
+    rayAI.phase = 'idle';
+    rayAI.timer = 0;
+    rayAI.x = 450;
+    rayAI.y = 255;
+    rayAI.zapCooldown = 0;
+    rayAI.beamTarget = null;
+    rayAI.angle = 0;
+    hideRayUI();
+
+    chaosSpotlight.active = false;
+    chaosSpotlight.timer = 0;
+    chaosSpotlight.pendingType = null;
+    chaosSpotlight.pendingMeta = null;
+    hideChaosSpotlightUI();
+
+    player.x = 450;
+    player.y = 476;
+    player.w = 118;
+    player.h = 36;
+
+    cats.ceo.x = cats.ceo.homeX;
+    cats.ceo.y = 162;
+    cats.ceo.hidden = false;
+    cats.ceo.stateTimer = 4.5;
+    cats.ceo.poofFlash = 0;
+    cats.ceo.bubble = '';
+    cats.ceo.bubbleTimer = 0;
+
+    cats.cfo.x = cats.cfo.homeX;
+    cats.cfo.y = 162;
+    cats.cfo.hoardCount = 0;
+    cats.cfo.actionTimer = 5.5;
+    cats.cfo.flingAnim = 0;
+    cats.cfo.bubble = '';
+    cats.cfo.bubbleTimer = 0;
+
+    cats.coo.x = cats.coo.homeX;
+    cats.coo.y = 162;
+    cats.coo.dir = -1;
+    cats.coo.napping = false;
+    cats.coo.napTimer = 5.0;
+    cats.coo.blockZone = null;
+    cats.coo.bubble = '';
+    cats.coo.bubbleTimer = 0;
+
+    items = [];
+    particles = [];
+    popups = [];
+    keys = {};
+    pauseBtn.textContent = '⏸ PAUSE';
+
+    updateHud();
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score;
+    if (rayAI.phase === 'intro') {
+      streakEl.textContent = 'POPUP⚡';
+    } else if (rayAI.phase === 'sweeping') {
+      streakEl.textContent = 'AI⚡';
+    } else {
+      streakEl.textContent = `${streak}/${RAY_STREAK_TARGET}`;
+    }
+    timeEl.textContent = Math.max(0, Math.ceil(left));
+    livesEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+
+    const roundedCoffee = Math.max(0, Math.min(100, Math.round(coffee)));
+    coffeePctEl.textContent = `${roundedCoffee}%`;
+    coffeeFillEl.style.width = `${roundedCoffee}%`;
+    coffeeFillEl.classList.toggle('low', roundedCoffee < 35);
+    syncDoomLifeBar();
+  }
+
+  function start() {
+    reset();
+    running = true;
+    mode = 'playing';
+    overlay.classList.remove('dark-scene-overlay');
+    overlay.style.display = 'none';
+    last = performance.now();
+    beep(660, 0.12);
+    setStatus('Shift started! Keep coffee up & hit 8 catches for Ray AI.', 3.6);
+    requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (mode === 'playing') {
+      paused = true;
+      mode = 'paused';
+      pauseBtn.textContent = '▶ RESUME';
+      overlay.classList.remove('dark-scene-overlay');
+      overlay.style.display = 'grid';
+      overlay.innerHTML = `
+        <div class="panel">
+          <h1>WORKDAY PAUSED</h1>
+          <p><b>Score: ${score}</b> • Time left: <b>${Math.ceil(left)}s</b> • Coffee: <b>${Math.round(coffee)}%</b></p>
+          <p>The cats are staring at your inbox tray silently.</p>
+          <div class="panel-actions">
+            <button id="resume-btn">RESUME SHIFT</button>
+            <button id="restart-pause-btn" style="background:#e9e2ff;">RESTART</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('resume-btn').onclick = togglePause;
+      document.getElementById('restart-pause-btn').onclick = start;
+    } else if (mode === 'paused') {
+      paused = false;
+      mode = 'playing';
+      pauseBtn.textContent = '⏸ PAUSE';
+      overlay.style.display = 'none';
+      last = performance.now();
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function end(win) {
+    running = false;
+    paused = false;
+    mode = 'gameover';
+    rayAI.phase = 'idle';
+    rayAI.timer = 0;
+    chaosSpotlight.active = false;
+    chaosSpotlight.timer = 0;
+    hideRayUI();
+    hideChaosSpotlightUI();
+    syncDoomLifeBar();
+    pauseBtn.textContent = '⏸ PAUSE';
+    updateHud();
+    overlay.classList.toggle('dark-scene-overlay', !win);
+    overlay.style.display = 'grid';
+
+    const perfNote =
+      score >= 300
+        ? 'Suspiciously competent. Even CEO Whiskers gave a slow blink.'
+        : score >= 160
+        ? 'Acceptable levels of office disaster.'
+        : 'HR has scheduled an urgent 7:30 AM alignment sync.';
+
+    const collapseContent = win
+      ? `
+        <p><b>Final score: ${score}</b> • Coffee left: <b>${Math.round(coffee)}%</b></p>
+        <p>Management has taken full credit for your heroic inbox survival.</p>
+        <p>${perfNote}</p>
+      `
+      : `
+        <div class="termination-email" role="region" aria-label="Termination and Self-Promotion Email">
+          <div class="email-headers">
+            <div><b>From:</b> CEO Whiskers, CEO Pickle, COO Biscuit</div>
+            <div><b>To:</b> You (Former Inbox Human)</div>
+          </div>
+          <div class="email-subject">Subject: URGENT: Your Termination &amp; Our Immediate Self-Promotions</div>
+          <div class="email-body">
+            <p>Dear You,</p>
+            <p>Following today’s total inbox meltdown, we have conducted an emergency board review and decided to let you go effective immediately. Frankly, the calendar invites, tangled yarn, and jammed printer were all your fault—we are putting this on the record so everyone knows who dropped the tray.</p>
+            <div class="email-cats-note">
+              🐾 <b>Note from the Cats:</b> “We have promoted ourselves to Supreme Co-Chairs of Sunbeams, Tuna &amp; Unsupervised Decisions. Your keycard now opens only the treat drawer—and even that is locked.”
+            </div>
+            <div class="email-signoff">Purr-gards &amp; zero severance,<br><b>Whiskers, Pickle &amp; Biscuit</b></div>
+          </div>
+        </div>
+        <div class="collapse-stats-footer" aria-label="Final Shift Stats">
+          <b>Final Score:</b> ${score} pts &nbsp;•&nbsp; <b>Coffee Left:</b> ${Math.round(coffee)}%<br>
+          <span>${perfNote}</span>
+        </div>
+      `;
+
+    overlay.innerHTML = `
+      <div class="panel ${win ? '' : 'collapse-panel'}">
+        <h1>${win ? 'WORKDAY SURVIVED' : 'CORPORATE COLLAPSE'}</h1>
+        ${collapseContent}
+        <div class="panel-actions" style="margin-top:8px;">
+          <button id="again" style="${win ? '' : 'background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);color:#ffffff;padding:9px 20px;font-size:14px;'}">PLAY AGAIN</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('again').onclick = start;
+    if (!win) {
+      previewTime = 0;
+      requestAnimationFrame(collapseSceneLoop);
+    }
+    if (win) {
+      beep(880, 0.25, 'triangle');
+    } else {
+      playDunDunDunAndMeow();
+    }
+  }
+
+  // Step 1 of Ray AI activation: reset streak immediately & show dramatic pop-up spotlight
+  function triggerRayAIPopup() {
+    streak = 0;
+    rayAI.phase = 'intro';
+    rayAI.timer = RAY_INTRO_DURATION;
+    rayAI.x = 450;
+    rayAI.y = 265;
+    rayAI.beamTarget = null;
+
+    currentRayQuote = rayQuotes[rayQuoteIndex % rayQuotes.length];
+    rayQuoteIndex += 1;
+
+    rayPopQuoteEl.textContent = currentRayQuote;
+    rayQuoteEl.textContent = currentRayQuote;
+    rayPopup.classList.add('active');
+    rayBanner.classList.remove('active');
+
+    setStatus(`RAY AI ASSISTANT ACTIVATED: ${currentRayQuote}`, 3.2);
+    burst(450, 265, '#48e5ff', 22);
+    burst(450, 265, '#a855f7', 14);
+    playRayIntroSound();
+    updateHud();
+  }
+
+  // Step 2 of Ray AI activation: transition from pop-up intro into 2.0s active sweep
+  function startRayAISweep() {
+    rayAI.phase = 'sweeping';
+    rayAI.timer = RAY_SWEEP_DURATION;
+    rayAI.x = player.x;
+    rayAI.y = player.y - 105;
+    rayAI.zapCooldown = 0.04;
+
+    if (printerState.broken) {
+      fixPrinter('RAY AI REBOOTED PRINTER!');
+    }
+
+    rayPopup.classList.remove('active');
+    rayBanner.classList.add('active');
+    addPopup(player.x, player.y - 54, 'RAY AI SWEEP START!', '#0284c7', 1.2);
+    beep(920, 0.1, 'sine', 0.07);
+    updateHud();
+  }
+
+  function spawnItem(custom = null) {
+    if (custom) {
+      items.push({
+        fromCFO: false,
+        kind: 'normal',
+        wobbleAmp: 0,
+        wobbleFreq: 0,
+        phase: Math.random() * Math.PI * 2,
+        ...custom
+      });
+      return;
+    }
+
+    const lowCoffee = coffee < 35;
+    const goodie = Math.random() < 0.67;
+    let emoji;
+    let kind = 'normal';
+    let wobbleAmp = 0;
+    let wobbleFreq = 0;
+
+    if (goodie) {
+      if (printerState.broken && Math.random() < 0.16) {
+        emoji = '🔧';
+        kind = 'wrench';
+        wobbleAmp = 1.2;
+        wobbleFreq = 3.0;
+      } else {
+        const coffeeBias = lowCoffee ? 0.46 : 0.32;
+        if (Math.random() < coffeeBias) {
+          emoji = '☕';
+          kind = 'coffee';
+        } else if (printerState.broken) {
+          const scraps = ['🧾', '✂️', '📑'];
+          emoji = scraps[(Math.random() * scraps.length) | 0];
+          kind = 'scrap';
+          wobbleAmp = 3.6;
+          wobbleFreq = 6.5;
+        } else {
+          emoji = '📄';
+          kind = 'paper';
+        }
+      }
+    } else {
+      if (printerState.broken && Math.random() < 0.25) {
+        emoji = '🖤';
+        kind = 'ink';
+        wobbleAmp = 2.4;
+        wobbleFreq = 4.2;
+      } else {
+        emoji = bad[(Math.random() * bad.length) | 0];
+        kind = emoji === '📅' ? 'meeting' : 'yarn';
+      }
+    }
+
+    items.push({
+      x: 45 + Math.random() * 810,
+      y: -35,
+      v: 2.2 + Math.random() * 1.6 + (60 - left) * 0.035,
+      emoji,
+      good: goodie,
+      kind,
+      wobbleAmp,
+      wobbleFreq,
+      phase: Math.random() * Math.PI * 2,
+      fromCFO: false,
+      rot: (Math.random() - 0.5) * 0.3
+    });
+  }
+
+  function burst(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 5.8,
+        vy: (Math.random() - 0.75) * 5.6,
+        life: 26,
+        maxLife: 26,
+        color
+      });
+    }
+  }
+
+  function triggerRandomOfficeEvent() {
+    const roll = Math.random();
+
+    // 1. Broken Printer / Shredded Paperwork Arc (if not already broken)
+    if (!printerState.broken && roll < 0.24) {
+      const culpritIsCOO = Math.random() < 0.55;
+      openChaosSpotlight({
+        type: 'printer',
+        themeClass: 'theme-printer',
+        badge: '🖨️ HARDWARE MELTDOWN ALERT',
+        icon: '🖨️💥',
+        title: 'PRINTER JAMMED & BROKEN!',
+        quote: culpritIsCOO
+          ? 'COO Biscuit sat on the printer tray and turned reports into confetti!'
+          : 'CEO Whiskers kicked the printer out of spite and broke the rollers!',
+        sub: 'Pausing clock • Catch 4 scraps (🧾/✂️) or 🔧 to repair!',
+        sting: 'printer',
+        duration: 4.8,
+        meta: { culpritIsCOO }
+      });
+      return;
+    }
+
+    // 2. Toner Tornado / Ink Blotch Chaos
+    if (roll < 0.40) {
+      openChaosSpotlight({
+        type: 'toner',
+        themeClass: 'theme-toner',
+        badge: '🖤 HAZARDOUS INK SPILL',
+        icon: '🖤🌪️',
+        title: 'TONER TORNADO!',
+        quote: 'CFO Pickles tried printing the Q4 forecast in pure obsidian ink!',
+        sub: 'Pausing clock • Watch out for wobbly ink blotches!',
+        sting: 'alert',
+        duration: CHAOS_SPOTLIGHT_DURATION
+      });
+      return;
+    }
+
+    // 3. Meeting Stampede (wobbly calendar invites)
+    if (roll < 0.55) {
+      openChaosSpotlight({
+        type: 'meetings',
+        themeClass: '',
+        badge: '📅 UNINVITED CALENDAR INVITES',
+        icon: '📅🔥',
+        title: 'MEETING STAMPEDE!',
+        quote: 'CEO Whiskers scheduled a "quick 5-minute sync" that lasts forever!',
+        sub: 'Pausing clock • Dodge the zigzagging calendar invites!',
+        sting: 'alert',
+        duration: MEETING_STAMPEDE_SPOTLIGHT_DURATION
+      });
+      return;
+    }
+
+    // 4. Yarn Ball Avalanche
+    if (roll < 0.69) {
+      openChaosSpotlight({
+        type: 'yarn',
+        themeClass: '',
+        badge: '🧶 FELINE ROLLING HAZARD',
+        icon: '🧶🌀',
+        title: 'YARN AVALANCHE!',
+        quote: 'Somebody unspooled the executive stress-relief yarn upstairs!',
+        sub: 'Pausing clock • Keep your inbox tray clear of tangled yarn!',
+        sting: 'alert',
+        duration: CHAOS_SPOTLIGHT_DURATION
+      });
+      return;
+    }
+
+    // 5. CFO Document Flurry
+    if (roll < 0.81) {
+      openChaosSpotlight({
+        type: 'cfo_flurry',
+        themeClass: '',
+        badge: '📊 SURPRISE AUDIT RELEASE',
+        icon: '📑🐈',
+        title: 'CFO DOCUMENT FLURRY!',
+        quote: 'CFO Pickles raided the filing cabinet and flung paperwork everywhere!',
+        sub: 'Pausing clock • Catch the incoming audit sheets!',
+        sting: 'alert',
+        duration: CHAOS_SPOTLIGHT_DURATION
+      });
+      return;
+    }
+
+    // 6. Coffee Emergency
+    if (roll < 0.91) {
+      openChaosSpotlight({
+        type: 'coffee_crisis',
+        themeClass: 'theme-coffee',
+        badge: '☕ CAFFEINE DEFICIT WARNING',
+        icon: '☕🚨',
+        title: 'COFFEE EMERGENCY!',
+        quote: 'The espresso machine is whistling ominously and executives are twitching!',
+        sub: 'Pausing clock • Grab ☕ coffee to calm the C-suite!',
+        sting: 'coffee',
+        duration: CHAOS_SPOTLIGHT_DURATION
+      });
+      return;
+    }
+
+    // 7. COO Napping Blockade
+    openChaosSpotlight({
+      type: 'coo_nap',
+      themeClass: 'theme-nap',
+      badge: '💤 EXECUTIVE FLOOR OBSTRUCTION',
+      icon: '💤🐈',
+      title: 'COO NAP BLOCKADE!',
+      quote: 'COO Biscuit declared a horizontal floor audit right over the aisle!',
+      sub: 'Pausing clock • Items will deflect around the nap zone!',
+      sting: 'nap',
+      duration: CHAOS_SPOTLIGHT_DURATION
+    });
+  }
+
+  function updatePrinterState(dt, secDt, t) {
+    if (!printerState.broken) return;
+
+    printerState.shakePhase += 28 * secDt;
+    printerState.timer -= secDt;
+
+    // Emit rising smoke & sparks from the broken printer
+    printerState.smokeTimer -= secDt;
+    if (printerState.smokeTimer <= 0) {
+      printerState.smokeTimer = 0.24;
+      particles.push({
+        x: printerState.x + (Math.random() - 0.5) * 28,
+        y: printerState.y - 6,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -1.6 - Math.random() * 1.1,
+        life: 28,
+        maxLife: 28,
+        color: Math.random() < 0.35 ? '#fb7185' : '#94a3b8'
+      });
+    }
+
+    if (printerState.timer <= 0) {
+      fixPrinter('AUTO-CLEARED JAM!');
+    }
+  }
+
+  function updateExecutiveCats(dt, secDt, t) {
+    const urgencyMult = coffee < 35 ? 1.35 : 1.0;
+
+    [cats.ceo, cats.cfo, cats.coo].forEach(c => {
+      if (c.bubbleTimer > 0) {
+        c.bubbleTimer = Math.max(0, c.bubbleTimer - secDt);
+        if (c.bubbleTimer === 0) c.bubble = '';
+      }
+    });
+
+    // CEO Whiskers: vanishes & reappears
+    if (cats.ceo.poofFlash > 0) {
+      cats.ceo.poofFlash = Math.max(0, cats.ceo.poofFlash - secDt);
+    }
+    cats.ceo.stateTimer -= secDt * urgencyMult;
+    if (cats.ceo.stateTimer <= 0) {
+      burst(cats.ceo.x, cats.ceo.y, '#25233a', 10);
+      cats.ceo.poofFlash = 0.35;
+      if (!cats.ceo.hidden) {
+        cats.ceo.hidden = true;
+        cats.ceo.stateTimer = 2.6;
+        setCatBubble(cats.ceo, 'Gone to "align"!', 2.0);
+        setStatus('CEO Whiskers vanished mid-monologue.', 2.8);
+      } else {
+        cats.ceo.hidden = false;
+        const spots = [135, 305, 585, 765];
+        cats.ceo.x = spots[(Math.random() * spots.length) | 0];
+        cats.ceo.y = Math.random() < 0.5 ? 162 : 235;
+        cats.ceo.stateTimer = 4.2 + Math.random() * 2.2;
+        burst(cats.ceo.x, cats.ceo.y, '#7667c9', 12);
+        setCatBubble(cats.ceo, 'Surprise! Still here.', 2.0);
+        setStatus('CEO Whiskers reappeared in a new spot!', 2.8);
+      }
+      beep(380, 0.09, 'triangle', 0.05);
+    }
+
+    // CFO Pickles: hoards & flings paperwork
+    if (cats.cfo.flingAnim > 0) {
+      cats.cfo.flingAnim = Math.max(0, cats.cfo.flingAnim - secDt);
+    }
+    cats.cfo.actionTimer -= secDt * urgencyMult;
+    if (cats.cfo.actionTimer <= 0) {
+      cats.cfo.actionTimer = 5.0 + Math.random() * 2.5;
+      const paperIdx = items.findIndex(it => it.good && it.emoji === '📄' && it.y > 70 && it.y < 320);
+      if (paperIdx !== -1 && cats.cfo.hoardCount < 4) {
+        const stolen = items[paperIdx];
+        stolen.hit = true;
+        cats.cfo.hoardCount += 1;
+        cats.cfo.flingAnim = 0.4;
+        burst(stolen.x, stolen.y, '#ffd36b', 9);
+        addPopup(cats.cfo.x, cats.cfo.y - 34, 'HOARDED 📄!', '#7c3aed', 1.0);
+        setCatBubble(cats.cfo, 'Mine for Q4!', 2.1);
+        setStatus('CFO Pickles hoarded a 📄 sheet into the vault!', 2.8);
+        beep(510, 0.08, 'sine', 0.06);
+      } else if (cats.cfo.hoardCount > 0) {
+        cats.cfo.hoardCount -= 1;
+        cats.cfo.flingAnim = 0.5;
+        spawnItem({
+          x: cats.cfo.x + (Math.random() - 0.5) * 90,
+          y: cats.cfo.y + 30,
+          v: 2.5 + (60 - left) * 0.032,
+          emoji: '📄',
+          good: true,
+          fromCFO: true,
+          rot: (Math.random() - 0.5) * 0.4
+        });
+        setCatBubble(cats.cfo, 'Take this back!', 2.0);
+        setStatus('CFO Pickles tossed a hoarded document back into play!', 2.8);
+      }
+    }
+
+    // COO Biscuit: wanders & naps on a blocking cushion
+    cats.coo.napTimer -= secDt * urgencyMult;
+    if (!cats.coo.napping) {
+      cats.coo.x += cats.coo.dir * 1.15 * dt;
+      if (cats.coo.x < 120) {
+        cats.coo.x = 120;
+        cats.coo.dir = 1;
+      } else if (cats.coo.x > 780) {
+        cats.coo.x = 780;
+        cats.coo.dir = -1;
+      }
+
+      if (cats.coo.napTimer <= 0) {
+        cats.coo.napping = true;
+        cats.coo.napTimer = 3.6;
+        cats.coo.blockZone = {
+          x: Math.max(120, Math.min(780, cats.coo.x)),
+          y: 422,
+          w: 110,
+          h: 26,
+          timer: 3.6
+        };
+        setCatBubble(cats.coo, 'Auditing floor...', 2.3);
+        setStatus('COO Biscuit is auditing the floor horizontally!', 2.8);
+      }
+    } else {
+      if (cats.coo.blockZone) {
+        cats.coo.blockZone.timer -= secDt;
+        if (cats.coo.blockZone.timer <= 0) {
+          cats.coo.blockZone = null;
+        }
+      }
+      if (cats.coo.napTimer <= 0) {
+        cats.coo.napping = false;
+        cats.coo.blockZone = null;
+        cats.coo.napTimer = 5.5 + Math.random() * 2.5;
+        setCatBubble(cats.coo, 'Awake! Barely.', 1.8);
+      }
+    }
+  }
+
+  function updateRayAI(dt, secDt, t) {
+    if (rayAI.phase === 'idle') return;
+
+    rayAI.angle += 8.5 * secDt;
+
+    if (rayAI.phase === 'intro') {
+      // Hover heroically in spotlight while pop-up is displayed
+      rayAI.x += (450 - rayAI.x) * Math.min(1, 0.2 * dt);
+      rayAI.y += (275 + Math.sin(t * 7) * 8 - rayAI.y) * Math.min(1, 0.2 * dt);
+      rayAI.timer -= secDt;
+      if (rayAI.timer <= 0) {
+        startRayAISweep();
+      }
+      return;
+    }
+
+    rayAI.timer -= secDt;
+    rayAI.beamTarget = null;
+
+    // Glide smoothly above the player's tray and sweep across the office
+    const targetX = player.x + Math.sin(t * 6.5) * 140;
+    const clampedTargetX = Math.max(85, Math.min(815, targetX));
+    const targetY = player.y - 105 + Math.cos(t * 9) * 14;
+    rayAI.x += (clampedTargetX - rayAI.x) * Math.min(1, 0.24 * dt);
+    rayAI.y += (targetY - rayAI.y) * Math.min(1, 0.24 * dt);
+
+    rayAI.zapCooldown -= secDt;
+    if (rayAI.zapCooldown <= 0) {
+      rayAI.zapCooldown = 0.14;
+
+      // Clear nearby hazards or collect useful items automatically during the 2s window
+      const candidate = items.find(
+        o => !o.hit && Math.hypot(o.x - rayAI.x, o.y - rayAI.y) < 235
+      );
+
+      if (candidate) {
+        candidate.hit = true;
+        rayAI.beamTarget = { x: candidate.x, y: candidate.y };
+
+        if (candidate.good) {
+          const isCoffee = candidate.kind === 'coffee' || candidate.emoji === '☕';
+          const pts = isCoffee ? 15 : 10;
+          score += pts;
+          if (isCoffee) {
+            coffee = Math.min(100, coffee + 18);
+          }
+          addPopup(candidate.x, candidate.y - 12, `RAY +${pts}`, '#0284c7', 1.0);
+          burst(candidate.x, candidate.y, '#48e5ff', 8);
+          beep(880, 0.06, 'sine', 0.055);
+        } else {
+          score += 5;
+          addPopup(candidate.x, candidate.y - 12, 'PURGED +5', '#7c3aed', 0.95);
+          burst(candidate.x, candidate.y, '#c084fc', 8);
+          beep(640, 0.06, 'triangle', 0.055);
+        }
+      }
+    }
+
+    if (rayAI.timer <= 0) {
+      rayAI.phase = 'idle';
+      rayAI.timer = 0;
+      rayAI.beamTarget = null;
+      rayBanner.classList.remove('active');
+      addPopup(rayAI.x, rayAI.y - 20, 'RAY AI OFFLINE', '#1e40af', 0.95);
+      setStatus('Ray AI sweep complete. Normal office chaos resumed!', 2.6);
+      updateHud();
+    }
+  }
+
+  // Shared helper to dress any executive cat in a crisp tuxedo jacket, shirt & neckwear
+  function drawTuxedoOutfit(cCtx, accentColor = '#ffd36b', useBowtie = false) {
+    // Crisp white dress shirt front
+    cCtx.fillStyle = '#ffffff';
+    cCtx.strokeStyle = '#181528';
+    cCtx.lineWidth = 1.8;
+    cCtx.beginPath();
+    cCtx.moveTo(-7, 5);
+    cCtx.lineTo(7, 5);
+    cCtx.lineTo(5, 27);
+    cCtx.lineTo(-5, 27);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Left & right formal tuxedo jacket panels with satin lapels
+    cCtx.fillStyle = '#181528';
+    cCtx.strokeStyle = '#0c0a14';
+    cCtx.lineWidth = 2;
+    roundRectPath(cCtx, -19, 4, 13, 24, 5);
+    cCtx.fill();
+    cCtx.stroke();
+
+    roundRectPath(cCtx, 6, 4, 13, 24, 5);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Lapel accents
+    cCtx.strokeStyle = '#4b446e';
+    cCtx.lineWidth = 1.5;
+    cCtx.beginPath();
+    cCtx.moveTo(-6, 6);
+    cCtx.lineTo(-10, 17);
+    cCtx.moveTo(6, 6);
+    cCtx.lineTo(10, 17);
+    cCtx.stroke();
+
+    // Bowtie or executive necktie
+    cCtx.fillStyle = accentColor;
+    cCtx.strokeStyle = '#181528';
+    cCtx.lineWidth = 1.5;
+    if (useBowtie) {
+      cCtx.beginPath();
+      cCtx.moveTo(0, 8);
+      cCtx.lineTo(-8, 4.5);
+      cCtx.lineTo(-8, 11.5);
+      cCtx.closePath();
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.beginPath();
+      cCtx.moveTo(0, 8);
+      cCtx.lineTo(8, 4.5);
+      cCtx.lineTo(8, 11.5);
+      cCtx.closePath();
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.beginPath();
+      cCtx.arc(0, 8, 2.5, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.stroke();
+    } else {
+      cCtx.beginPath();
+      cCtx.moveTo(0, 6);
+      cCtx.lineTo(4.5, 13);
+      cCtx.lineTo(0, 22);
+      cCtx.lineTo(-4.5, 13);
+      cCtx.closePath();
+      cCtx.fill();
+      cCtx.stroke();
+    }
+  }
+
+  // Reusable character drawing routines (used both on main stage and home-screen cards)
+  function renderCEOWhiskersOnContext(cCtx, x, y, t, scale = 1, hidden = false, poofFlash = 0, lowCoffee = false) {
+    cCtx.save();
+    if (poofFlash > 0) {
+      cCtx.save();
+      cCtx.globalAlpha = poofFlash / 0.35;
+      cCtx.fillStyle = '#c4b5fd';
+      cCtx.beginPath();
+      cCtx.arc(x, y, 34 * scale, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.restore();
+    }
+
+    if (hidden) {
+      cCtx.setLineDash([5, 5]);
+      cCtx.strokeStyle = 'rgba(37, 35, 58, 0.35)';
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.arc(x, y, 24 * scale, 0, Math.PI * 2);
+      cCtx.stroke();
+      cCtx.restore();
+      return;
+    }
+
+    const bob = Math.sin(t * 5) * 3 * scale;
+    cCtx.translate(x, y + bob);
+    cCtx.scale(scale, scale);
+
+    // Animated mischievous tail
+    const tailSwing = Math.sin(t * 7) * 0.28;
+    cCtx.save();
+    cCtx.translate(18, 14);
+    cCtx.rotate(tailSwing);
+    cCtx.strokeStyle = '#1e1b2e';
+    cCtx.lineWidth = 6;
+    cCtx.lineCap = 'round';
+    cCtx.beginPath();
+    cCtx.moveTo(0, 0);
+    cCtx.quadraticCurveTo(18, -10, 14, -26);
+    cCtx.stroke();
+    cCtx.restore();
+
+    // Sleek black cat head & ears
+    cCtx.fillStyle = '#1f1c2e';
+    cCtx.strokeStyle = '#12101c';
+    cCtx.lineWidth = 2.5;
+
+    cCtx.beginPath();
+    cCtx.moveTo(-16, -6);
+    cCtx.lineTo(-21, -24);
+    cCtx.lineTo(-4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.moveTo(16, -6);
+    cCtx.lineTo(21, -24);
+    cCtx.lineTo(4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.arc(0, -4, 18, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Executive tuxedo with gold tie
+    drawTuxedoOutfit(cCtx, '#ffd36b', false);
+
+    // Eyes + whiskers
+    cCtx.fillStyle = lowCoffee ? '#ff6b8b' : '#8bf7ff';
+    cCtx.beginPath();
+    cCtx.arc(-6, -5, 3.3, 0, Math.PI * 2);
+    cCtx.arc(6, -5, 3.3, 0, Math.PI * 2);
+    cCtx.fill();
+
+    cCtx.strokeStyle = '#a59ec9';
+    cCtx.lineWidth = 1.5;
+    cCtx.beginPath();
+    cCtx.moveTo(-12, 0); cCtx.lineTo(-24, -2);
+    cCtx.moveTo(-12, 3); cCtx.lineTo(-24, 5);
+    cCtx.moveTo(12, 0); cCtx.lineTo(24, -2);
+    cCtx.moveTo(12, 3); cCtx.lineTo(24, 5);
+    cCtx.stroke();
+
+    cCtx.restore();
+  }
+
+  function renderCFOPicklesOnContext(cCtx, x, y, t, scale = 1, hoardCount = 1, flingAnim = 0) {
+    const bob = Math.cos(t * 4.2) * 2.5 * scale;
+    const flingY = flingAnim > 0 ? -Math.sin((flingAnim / 0.5) * Math.PI) * 10 * scale : 0;
+
+    cCtx.save();
+    cCtx.translate(x, y + bob + flingY);
+    cCtx.scale(scale, scale);
+
+    // Hoarded paperwork stack beside CFO Pickles
+    const stackCount = Math.min(4, Math.max(1, hoardCount));
+    for (let i = 0; i < stackCount; i++) {
+      cCtx.fillStyle = '#ffffff';
+      cCtx.strokeStyle = '#232136';
+      cCtx.lineWidth = 1.8;
+      roundRectPath(cCtx, -43, 14 - i * 4, 21, 9, 2);
+      cCtx.fill();
+      cCtx.stroke();
+    }
+
+    // Ginger CFO head & ears
+    cCtx.fillStyle = '#f4a261';
+    cCtx.strokeStyle = '#232136';
+    cCtx.lineWidth = 2.5;
+
+    cCtx.beginPath();
+    cCtx.moveTo(-16, -6);
+    cCtx.lineTo(-20, -23);
+    cCtx.lineTo(-4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.moveTo(16, -6);
+    cCtx.lineTo(20, -23);
+    cCtx.lineTo(4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.arc(0, -4, 18, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Executive tuxedo with mint/emerald bowtie
+    drawTuxedoOutfit(cCtx, '#34d399', true);
+
+    // Ledger glasses
+    cCtx.strokeStyle = '#232136';
+    cCtx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    cCtx.lineWidth = 2;
+    roundRectPath(cCtx, -13, -9, 11, 9, 2);
+    cCtx.fill(); cCtx.stroke();
+    roundRectPath(cCtx, 2, -9, 11, 9, 2);
+    cCtx.fill(); cCtx.stroke();
+    cCtx.beginPath();
+    cCtx.moveTo(-2, -5);
+    cCtx.lineTo(2, -5);
+    cCtx.stroke();
+
+    // Nose
+    cCtx.fillStyle = '#ff6b8b';
+    cCtx.beginPath();
+    cCtx.arc(0, 1, 2.3, 0, Math.PI * 2);
+    cCtx.fill();
+
+    cCtx.restore();
+  }
+
+  function renderCOOBiscuitOnContext(cCtx, x, y, t, scale = 1, napping = false) {
+    const waddle = napping ? 0 : Math.sin(t * 8) * 0.1;
+
+    cCtx.save();
+    cCtx.translate(x, y + (napping ? 4 * scale : 0));
+    cCtx.rotate(waddle);
+    cCtx.scale(scale, scale);
+
+    // Chubby lavender/cream COO head & ears
+    cCtx.fillStyle = '#d8ccf2';
+    cCtx.strokeStyle = '#232136';
+    cCtx.lineWidth = 2.5;
+
+    cCtx.beginPath();
+    cCtx.moveTo(-15, -6);
+    cCtx.lineTo(-19, -22);
+    cCtx.lineTo(-4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.moveTo(15, -6);
+    cCtx.lineTo(19, -22);
+    cCtx.lineTo(4, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.arc(0, -4, 18, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Executive tuxedo with coral/rose bowtie
+    drawTuxedoOutfit(cCtx, '#fb7185', true);
+
+    cCtx.strokeStyle = '#232136';
+    cCtx.lineWidth = 2.2;
+    if (napping) {
+      cCtx.beginPath();
+      cCtx.arc(-6, -4, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+      cCtx.stroke();
+      cCtx.beginPath();
+      cCtx.arc(6, -4, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#4c3f91';
+      cCtx.font = '900 12px system-ui, sans-serif';
+      cCtx.fillText('Zzz', 18, -16 - Math.sin(t * 4) * 3);
+    } else {
+      cCtx.fillStyle = '#232136';
+      cCtx.beginPath();
+      cCtx.arc(-6, -4, 2.6, 0, Math.PI * 2);
+      cCtx.arc(6, -4, 2.6, 0, Math.PI * 2);
+      cCtx.fill();
+    }
+
+    cCtx.restore();
+  }
+
+  // Bold, unmistakable Ray AI robot cat in purple, blue, and cyan palette
+  function renderRayAIOnContext(cCtx, x, y, t, scale = 1, timerRatio = 1, beamTarget = null) {
+    cCtx.save();
+
+    if (beamTarget) {
+      cCtx.save();
+      cCtx.strokeStyle = '#48e5ff';
+      cCtx.lineWidth = 4;
+      cCtx.shadowColor = '#48e5ff';
+      cCtx.shadowBlur = 14;
+      cCtx.beginPath();
+      cCtx.moveTo(x, y);
+      cCtx.lineTo(beamTarget.x, beamTarget.y);
+      cCtx.stroke();
+      cCtx.restore();
+    }
+
+    cCtx.translate(x, y);
+    cCtx.scale(scale, scale);
+
+    // Holographic glow aura
+    const pulse = 1 + Math.sin(t * 16) * 0.1;
+    const aura = cCtx.createRadialGradient(0, 0, 8, 0, 0, 58 * pulse);
+    aura.addColorStop(0, 'rgba(72, 229, 255, 0.62)');
+    aura.addColorStop(0.55, 'rgba(76, 125, 255, 0.34)');
+    aura.addColorStop(1, 'rgba(109, 40, 217, 0)');
+    cCtx.fillStyle = aura;
+    cCtx.beginPath();
+    cCtx.arc(0, 0, 58 * pulse, 0, Math.PI * 2);
+    cCtx.fill();
+
+    // Orbiting cyan & violet data satellites
+    for (let k = 0; k < 2; k++) {
+      const a = t * 7.5 + k * Math.PI;
+      const ox = Math.cos(a) * 38;
+      const oy = Math.sin(a) * 20;
+      cCtx.fillStyle = k === 0 ? '#48e5ff' : '#c084fc';
+      cCtx.strokeStyle = '#0f172a';
+      cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.arc(ox, oy, 5.2, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.stroke();
+    }
+
+    // Glowing cyan thruster / hover wings
+    cCtx.fillStyle = 'rgba(72, 229, 255, 0.35)';
+    cCtx.strokeStyle = '#48e5ff';
+    cCtx.lineWidth = 2;
+    cCtx.beginPath();
+    cCtx.moveTo(-18, 8);
+    cCtx.lineTo(-34, -2);
+    cCtx.lineTo(-24, 18);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.moveTo(18, 8);
+    cCtx.lineTo(34, -2);
+    cCtx.lineTo(24, 18);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Futuristic AI cat body (purple -> blue -> cyan)
+    const bodyGrad = cCtx.createLinearGradient(-22, -24, 22, 26);
+    bodyGrad.addColorStop(0, '#7c3aed');
+    bodyGrad.addColorStop(0.5, '#2563eb');
+    bodyGrad.addColorStop(1, '#06b6d4');
+
+    cCtx.fillStyle = bodyGrad;
+    cCtx.strokeStyle = '#8cf7ff';
+    cCtx.lineWidth = 2.6;
+    roundRectPath(cCtx, -18, 4, 36, 22, 11);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Chest core reactor
+    cCtx.fillStyle = '#48e5ff';
+    cCtx.beginPath();
+    cCtx.arc(0, 15, 5, 0, Math.PI * 2);
+    cCtx.fill();
+
+    // Cyber ears with glowing cyan tips
+    cCtx.beginPath();
+    cCtx.moveTo(-15, -5);
+    cCtx.lineTo(-22, -26);
+    cCtx.lineTo(-3, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    cCtx.beginPath();
+    cCtx.moveTo(15, -5);
+    cCtx.lineTo(22, -26);
+    cCtx.lineTo(3, -14);
+    cCtx.closePath();
+    cCtx.fill();
+    cCtx.stroke();
+
+    // AI cat head
+    cCtx.beginPath();
+    cCtx.arc(0, -4, 19, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.stroke();
+
+    // Dark visor with bright glowing cyan LED eyes
+    cCtx.fillStyle = '#090d1e';
+    roundRectPath(cCtx, -14, -11, 28, 11, 5.5);
+    cCtx.fill();
+
+    cCtx.fillStyle = '#48e5ff';
+    cCtx.shadowColor = '#48e5ff';
+    cCtx.shadowBlur = 12;
+    cCtx.beginPath();
+    cCtx.arc(-5.5, -5.5, 3.4, 0, Math.PI * 2);
+    cCtx.arc(5.5, -5.5, 3.4, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.shadowBlur = 0;
+
+    // Progress ring around Ray AI
+    cCtx.strokeStyle = 'rgba(140, 247, 255, 0.32)';
+    cCtx.lineWidth = 3.2;
+    cCtx.beginPath();
+    cCtx.arc(0, 0, 29, 0, Math.PI * 2);
+    cCtx.stroke();
+
+    cCtx.strokeStyle = '#48e5ff';
+    cCtx.beginPath();
+    cCtx.arc(0, 0, 29, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, timerRatio)));
+    cCtx.stroke();
+
+    cCtx.restore();
+  }
+
+  function drawCatLabel(x, y, text, fg, bg) {
+    ctx.save();
+    ctx.font = '900 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    const w = Math.max(76, ctx.measureText(text).width + 14);
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = '#232136';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, x - w / 2, y - 10, w, 17, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.fillText(text, x, y + 2.5);
+    ctx.restore();
+  }
+
+  function drawSpeechBubble(x, y, text) {
+    ctx.save();
+    ctx.font = '800 10.5px system-ui, -apple-system, sans-serif';
+    const w = Math.max(82, Math.min(190, ctx.measureText(text).width + 16));
+    const bx = Math.max(36, Math.min(864 - w, x - w / 2));
+    const by = Math.max(96, y - 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#232136';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, bx, by, w, 21, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#232136';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, bx + w / 2, by + 14);
+    ctx.restore();
+  }
+
+  function drawBackground(t) {
+    const isChaosLighting =
+      chaosSpotlight.active ||
+      printerState.broken ||
+      (cats.coo.napping && cats.coo.blockZone !== null);
+
+    // Base office room fill (shifts to moody/alarmed lighting during active chaos)
+    if (isChaosLighting) {
+      ctx.fillStyle = '#36233d';
+    } else if (lives === 1) {
+      ctx.fillStyle = '#4a1d1f';
+    } else if (coffee < 35) {
+      ctx.fillStyle = '#f5e4d7';
+    } else {
+      ctx.fillStyle = '#d8f0e8';
+    }
+    ctx.fillRect(0, 0, 900, 540);
+
+    for (let w = 0; w < 3; w++) {
+      const wx = 155 + w * 235;
+      ctx.fillStyle = isChaosLighting ? '#4c2c69' : lives === 1 ? '#5c2424' : '#eefaff';
+      ctx.strokeStyle = isChaosLighting ? '#c084fc' : lives === 1 ? '#f87171' : '#8eb8aa';
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, wx, 96, 118, 42, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(wx + 59, 96); ctx.lineTo(wx + 59, 138);
+      ctx.moveTo(wx, 117); ctx.lineTo(wx + 118, 117);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = isChaosLighting
+      ? '#2b1838'
+      : lives === 1
+      ? '#3d1618'
+      : coffee < 35
+      ? '#ffd6b0'
+      : '#b5d9cd';
+    ctx.fillRect(0, 0, 900, 90);
+    ctx.strokeStyle = '#232136';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 90);
+    ctx.lineTo(900, 90);
+    ctx.stroke();
+
+    ctx.fillStyle = isChaosLighting ? '#281d38' : lives === 1 ? '#36191b' : '#fff8e9';
+    roundRectPath(ctx, 28, 105, 844, 360, 14);
+    ctx.fill();
+    ctx.strokeStyle = isChaosLighting ? '#a855f7' : lives === 1 ? '#ef4444' : '#a6c9bd';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.strokeStyle = isChaosLighting
+      ? 'rgba(192, 132, 252, 0.22)'
+      : lives === 1
+      ? 'rgba(248, 113, 113, 0.24)'
+      : 'rgba(166, 201, 189, 0.35)';
+    ctx.lineWidth = 1.5;
+    for (let gx = 84; gx < 860; gx += 64) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 260);
+      ctx.lineTo(gx, 462);
+      ctx.stroke();
+    }
+
+    // Center office carpet / floor runner
+    ctx.fillStyle = isChaosLighting
+      ? 'rgba(126, 91, 239, 0.14)'
+      : lives === 1
+      ? 'rgba(239, 68, 68, 0.14)'
+      : 'rgba(139, 216, 189, 0.22)';
+    roundRectPath(ctx, 210, 275, 480, 132, 18);
+    ctx.fill();
+
+    // Executive cubicles, rolling chairs & detailed desks for each cat
+    const deskPositions = [145, 450, 755];
+    const deskColors = isChaosLighting
+      ? ['#6d4c7d', '#553c7b', '#7c4d5b']
+      : lives === 1
+      ? ['#7f3b34', '#6b323d', '#87462d']
+      : ['#e9c8aa', '#c5b7e9', '#f2d58d'];
+    const wallColors = isChaosLighting
+      ? ['#432863', '#362259', '#542947']
+      : lives === 1
+      ? ['#57221f', '#471e27', '#5e281b']
+      : ['#c9e3d8', '#d7cef2', '#f5e4b3'];
+    const chairColors = isChaosLighting
+      ? ['#9333ea', '#6366f1', '#e11d48']
+      : lives === 1
+      ? ['#dc2626', '#b91c1c', '#ea580c']
+      : ['#5b528c', '#3c7a6b', '#b86b4b'];
+
+    deskPositions.forEach((dx, idx) => {
+      const cubW = 176;
+      const cubH = 112;
+      const cubX = dx - cubW / 2;
+      const cubY = 104;
+
+      // Cubicle back & side partition panels
+      ctx.fillStyle = wallColors[idx];
+      ctx.strokeStyle = '#232136';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, cubX, cubY, cubW, cubH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Side cubicle divider posts
+      ctx.fillStyle = isChaosLighting ? '#6b21a8' : lives === 1 ? '#7f1d1d' : '#9abcae';
+      roundRectPath(ctx, cubX - 5, cubY - 4, 10, cubH + 6, 4);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, cubX + cubW - 5, cubY - 4, 10, cubH + 6, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rolling office chair behind the cat
+      const cy = 166;
+      ctx.strokeStyle = '#232136';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dx, cy + 16);
+      ctx.lineTo(dx, cy + 25);
+      ctx.moveTo(dx - 13, cy + 25);
+      ctx.lineTo(dx + 13, cy + 25);
+      ctx.stroke();
+
+      ctx.fillStyle = '#232136';
+      ctx.beginPath();
+      ctx.arc(dx - 11, cy + 27, 2.8, 0, Math.PI * 2);
+      ctx.arc(dx + 11, cy + 27, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = chairColors[idx];
+      roundRectPath(ctx, dx - 18, cy - 12, 36, 28, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Desk surface in front of each executive cat
+      const deskY = 178;
+      ctx.fillStyle = deskColors[idx];
+      ctx.strokeStyle = '#232136';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, dx - 68, deskY, 136, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Desk front modesty panel & legs
+      ctx.fillStyle = isChaosLighting ? '#4c3261' : lives === 1 ? '#5c2824' : '#cbb89d';
+      roundRectPath(ctx, dx - 56, deskY + 20, 112, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny desk monitor / lamp prop per station
+      ctx.fillStyle = '#232136';
+      roundRectPath(ctx, dx - 48, deskY - 12, 18, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = isChaosLighting ? '#67e8f9' : '#bae6fd';
+      ctx.fillRect(dx - 45, deskY - 9, 12, 6);
+    });
+
+    [54, 846].forEach(px => {
+      ctx.fillStyle = '#d97757';
+      ctx.strokeStyle = '#232136';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, px - 14, 386, 28, 24, 5);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = lives === 1 ? '#b45309' : '#52b788';
+      ctx.beginPath();
+      ctx.arc(px, 374, 15, 0, Math.PI * 2);
+      ctx.arc(px - 10, 380, 11, 0, Math.PI * 2);
+      ctx.arc(px + 10, 380, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    ctx.font = '900 15px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = isChaosLighting || lives === 1 ? '#fff8e9' : '#232136';
+    ctx.textAlign = 'left';
+    ctx.fillText('INCOMING REQUESTS FROM MANAGEMENT', 45, 31);
+
+    ctx.font = '800 12.5px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = isChaosLighting
+      ? '#fde68a'
+      : lives === 1
+      ? '#fca5a5'
+      : coffee < 35
+      ? '#9f1239'
+      : '#49445f';
+    const moodPrefix = lives === 1 ? '🔥 EVERYTHING IS ON FIRE! ' : coffee < 35 ? '⚠️ LOW COFFEE! ' : '📢 ';
+    ctx.fillText(`${moodPrefix}${statusMessage}`, 45, 55);
+
+    ctx.textAlign = 'right';
+    ctx.font = '900 12px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = rayAI.phase !== 'idle' ? '#67e8f9' : isChaosLighting || lives === 1 ? '#f0abfc' : '#3b3559';
+    ctx.fillText(
+      rayAI.phase === 'sweeping'
+        ? '⚡ RAY AI SWEEPING'
+        : rayAI.phase === 'intro'
+        ? '⚡ RAY AI BOOTING'
+        : `⚡ RAY AI STREAK: ${streak}/${RAY_STREAK_TARGET}`,
+      855,
+      32
+    );
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.fillText(
+      coffee < 35 ? 'CAFFEINE CRITICAL: CATCH ☕' : 'CAFFEINE STEADY',
+      855,
+      54
+    );
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = isChaosLighting ? '#7e5bef' : '#b1a3d8';
+    roundRectPath(ctx, 40, 420, 820, 12, 6);
+    ctx.fill();
+
+    // Draw Office Printer Unit on upper-right wall/shelf
+    const px = printerState.x;
+    const py = printerState.y + (printerState.broken ? Math.sin(printerState.shakePhase) * 2.5 : 0);
+    ctx.save();
+    ctx.fillStyle = printerState.broken ? '#ffe4e6' : '#e2e8f0';
+    ctx.strokeStyle = printerState.broken ? '#be123c' : '#232136';
+    ctx.lineWidth = 2.5;
+    roundRectPath(ctx, px - 38, py - 14, 76, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Printer paper tray / status strip
+    ctx.fillStyle = printerState.broken ? '#fb7185' : '#64748b';
+    roundRectPath(ctx, px - 24, py - 21, 48, 8, 3);
+    ctx.fill();
+
+    ctx.fillStyle = printerState.broken ? '#be123c' : '#0f766e';
+    ctx.font = '900 9.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      printerState.broken
+        ? `JAM ${printerState.scrapProgress}/${PRINTER_REPAIR_GOAL}`
+        : 'PRINTER OK',
+      px,
+      py + 5
+    );
+    ctx.restore();
+  }
+
+  // Renders flames & rising embers around the office when down to 1 life
+  function drawBurningOfficeEffect(t) {
+    if (lives !== 1) return;
+
+    ctx.save();
+
+    // Warm fiery vignette along the edges of the office
+    const edgeGlow = ctx.createRadialGradient(450, 270, 210, 450, 270, 520);
+    edgeGlow.addColorStop(0, 'rgba(239, 68, 68, 0)');
+    edgeGlow.addColorStop(1, 'rgba(220, 38, 38, 0.34)');
+    ctx.fillStyle = edgeGlow;
+    ctx.fillRect(0, 0, 900, 540);
+
+    // Flames licking up from the bottom floor
+    const bottomFlames = 24;
+    for (let i = 0; i < bottomFlames; i++) {
+      const fx = 36 + (i / (bottomFlames - 1)) * 828;
+      const flicker = Math.sin(t * 14 + i * 1.35) * 16 + Math.cos(t * 22 + i * 2.1) * 8;
+      const fh = 68 + flicker;
+      const fw = 28 + Math.sin(t * 10 + i) * 5;
+
+      const grad = ctx.createLinearGradient(fx, 536, fx, 536 - fh);
+      grad.addColorStop(0, '#fde047');
+      grad.addColorStop(0.45, '#f97316');
+      grad.addColorStop(0.85, '#ef4444');
+      grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(fx - fw * 0.6, 536);
+      ctx.quadraticCurveTo(fx - fw * 0.5, 536 - fh * 0.65, fx, 536 - fh);
+      ctx.quadraticCurveTo(fx + fw * 0.5, 536 - fh * 0.65, fx + fw * 0.6, 536);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Side flames along left and right office walls
+    for (let s = 0; s < 7; s++) {
+      const sy = 140 + s * 56;
+      const leftLen = 36 + Math.sin(t * 12 + s * 1.7) * 12;
+      const rightLen = 36 + Math.cos(t * 13 + s * 1.9) * 12;
+
+      const lGrad = ctx.createLinearGradient(28, sy, 28 + leftLen, sy);
+      lGrad.addColorStop(0, '#f97316');
+      lGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.ellipse(28 + leftLen * 0.45, sy, leftLen * 0.55, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rGrad = ctx.createLinearGradient(872, sy, 872 - rightLen, sy);
+      rGrad.addColorStop(0, '#f97316');
+      rGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.ellipse(872 - rightLen * 0.45, sy, rightLen * 0.55, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Floating embers rising through the office
+    for (let e = 0; e < 18; e++) {
+      const cycle = (t * 0.7 + e * 0.17) % 1;
+      const ex = 55 + ((e * 73 + Math.sin(t * 3 + e) * 28) % 790);
+      const ey = 515 - cycle * 425;
+      ctx.globalAlpha = (1 - cycle) * 0.85;
+      ctx.fillStyle = e % 2 === 0 ? '#fde047' : '#fb923c';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // Dedicated dark lounge background for Title Screen (no live gameplay board)
+  function drawDarkTitleScene(t) {
+    ctx.save();
+    const bg = ctx.createLinearGradient(0, 0, 0, 540);
+    bg.addColorStop(0, '#120f24');
+    bg.addColorStop(0.55, '#1d1736');
+    bg.addColorStop(1, '#100d1c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 900, 540);
+
+    // Subtle neon grid floor
+    ctx.strokeStyle = 'rgba(139, 92, 246, 0.16)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= 900; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 340);
+      ctx.lineTo(x, 540);
+      ctx.stroke();
+    }
+    for (let y = 340; y <= 540; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(900, y);
+      ctx.stroke();
+    }
+
+    // Ambient spotlight glows
+    const g1 = ctx.createRadialGradient(210, 210, 12, 210, 210, 220);
+    g1.addColorStop(0, 'rgba(255, 211, 107, 0.18)');
+    g1.addColorStop(1, 'rgba(255, 211, 107, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, 900, 540);
+
+    const g2 = ctx.createRadialGradient(690, 210, 12, 690, 210, 230);
+    g2.addColorStop(0, 'rgba(72, 229, 255, 0.2)');
+    g2.addColorStop(1, 'rgba(72, 229, 255, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, 900, 540);
+
+    // Render all 3 tuxedoed executive cats & Ray AI in the dark lounge scene
+    renderCEOWhiskersOnContext(ctx, 165, 255, t, 1.35, false, 0, false);
+    renderCFOPicklesOnContext(ctx, 375, 260, t, 1.35, 3, 0);
+    renderCOOBiscuitOnContext(ctx, 565, 260, t, 1.35, Math.sin(t * 1.3) > 0.3);
+    renderRayAIOnContext(ctx, 745, 235 + Math.sin(t * 3.5) * 8, t, 1.3, 0.9, null);
+
+    drawCatLabel(165, 308, 'CEO WHISKERS', '#1f1c2e', '#ffd36b');
+    drawCatLabel(375, 308, 'CFO PICKLES', '#5c2d0c', '#ffd8a8');
+    drawCatLabel(565, 308, 'COO BISCUIT', '#342866', '#e6defc');
+    drawCatLabel(745, 292, 'RAY AI BOT', '#082f49', '#67e8f9');
+    ctx.restore();
+  }
+
+  // Dedicated full-flames + executive cats scene for Corporate Collapse
+  function drawCorporateCollapseScene(t) {
+    ctx.save();
+    const inferno = ctx.createLinearGradient(0, 0, 0, 540);
+    inferno.addColorStop(0, '#140508');
+    inferno.addColorStop(0.42, '#450a0a');
+    inferno.addColorStop(0.78, '#991b1b');
+    inferno.addColorStop(1, '#ea580c');
+    ctx.fillStyle = inferno;
+    ctx.fillRect(0, 0, 900, 540);
+
+    // Roaring wall of flames across the stage
+    const cols = 38;
+    for (let i = 0; i < cols; i++) {
+      const fx = (i / (cols - 1)) * 900;
+      const wave = Math.sin(t * 13 + i * 1.15) * 26 + Math.cos(t * 21 + i * 2.3) * 14;
+      const fh = 230 + wave;
+      const fw = 36 + Math.sin(t * 9 + i) * 7;
+
+      const fg = ctx.createLinearGradient(fx, 540, fx, 540 - fh);
+      fg.addColorStop(0, '#fde047');
+      fg.addColorStop(0.35, '#f97316');
+      fg.addColorStop(0.75, '#dc2626');
+      fg.addColorStop(1, 'rgba(127, 29, 29, 0)');
+
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(fx - fw * 0.65, 540);
+      ctx.quadraticCurveTo(fx - fw * 0.55, 540 - fh * 0.6, fx, 540 - fh);
+      ctx.quadraticCurveTo(fx + fw * 0.55, 540 - fh * 0.6, fx + fw * 0.65, 540);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Tuxedoed executive cats smugly surviving the inferno
+    renderCEOWhiskersOnContext(ctx, 215, 250 + Math.sin(t * 6) * 5, t, 1.4, false, 0, true);
+    renderCFOPicklesOnContext(ctx, 450, 255 + Math.cos(t * 5) * 5, t, 1.4, 4, 0);
+    renderCOOBiscuitOnContext(ctx, 685, 258 + Math.sin(t * 4.5) * 4, t, 1.4, false);
+
+    drawCatLabel(215, 306, 'CEO WHISKERS', '#fff1f2', '#991b1b');
+    drawCatLabel(450, 306, 'CFO PICKLES', '#fff1f2', '#991b1b');
+    drawCatLabel(685, 306, 'COO BISCUIT', '#fff1f2', '#991b1b');
+
+    // Rising embers
+    for (let e = 0; e < 32; e++) {
+      const cycle = (t * 0.85 + e * 0.13) % 1;
+      const ex = ((e * 97 + Math.sin(t * 2.4 + e) * 42) % 860) + 20;
+      const ey = 530 - cycle * 510;
+      ctx.globalAlpha = (1 - cycle) * 0.95;
+      ctx.fillStyle = e % 2 === 0 ? '#fde047' : '#fb923c';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function draw() {
+    if (mode === 'home') {
+      drawDarkTitleScene(previewTime);
+      return;
+    }
+
+    if (mode === 'gameover' && lives <= 0) {
+      drawCorporateCollapseScene(previewTime);
+      return;
+    }
+
+    const t = elapsed;
+    ctx.save();
+    ctx.clearRect(0, 0, 900, 540);
+
+    if (shakeTimer > 0) {
+      const sx = (Math.random() - 0.5) * shakePower * 2;
+      const sy = (Math.random() - 0.5) * shakePower * 2;
+      ctx.translate(sx, sy);
+    }
+
+    drawBackground(t);
+    drawBurningOfficeEffect(t);
+
+    // Draw CEO Whiskers
+    renderCEOWhiskersOnContext(
+      ctx,
+      cats.ceo.x,
+      cats.ceo.y,
+      t,
+      1,
+      cats.ceo.hidden,
+      cats.ceo.poofFlash,
+      coffee < 35
+    );
+    if (!cats.ceo.hidden) {
+      drawCatLabel(cats.ceo.x, cats.ceo.y + 38, 'CEO WHISKERS', '#1f1c2e', '#ffd36b');
+      if (cats.ceo.bubble) drawSpeechBubble(cats.ceo.x, cats.ceo.y - 38, cats.ceo.bubble);
+    }
+
+    // Draw CFO Pickles
+    renderCFOPicklesOnContext(
+      ctx,
+      cats.cfo.x,
+      cats.cfo.y,
+      t,
+      1,
+      cats.cfo.hoardCount,
+      cats.cfo.flingAnim
+    );
+    const cfoTag = cats.cfo.hoardCount > 0 ? `CFO PICKLES (${cats.cfo.hoardCount}📄)` : 'CFO PICKLES';
+    drawCatLabel(cats.cfo.x, cats.cfo.y + 38, cfoTag, '#5c2d0c', '#ffd8a8');
+    if (cats.cfo.bubble) drawSpeechBubble(cats.cfo.x, cats.cfo.y - 38, cats.cfo.bubble);
+
+    // Draw COO Biscuit
+    renderCOOBiscuitOnContext(ctx, cats.coo.x, cats.coo.y, t, 1, cats.coo.napping);
+    drawCatLabel(cats.coo.x, cats.coo.y + 38, 'COO BISCUIT', '#342866', '#e6defc');
+    if (cats.coo.bubble) drawSpeechBubble(cats.coo.x, cats.coo.y - 38, cats.coo.bubble);
+
+    if (cats.coo.blockZone) {
+      const bz = cats.coo.blockZone;
+      ctx.save();
+      ctx.fillStyle = '#b9a7e8';
+      ctx.strokeStyle = '#232136';
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, bz.x - bz.w / 2, bz.y - bz.h / 2, bz.w, bz.h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#232136';
+      ctx.font = '900 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💤 NAP BLOCK', bz.x, bz.y + 4);
+      ctx.restore();
+    }
+
+    // Falling items
+    items.forEach(o => {
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(o.rot);
+      if (o.fromCFO) {
+        ctx.shadowColor = '#ffd36b';
+        ctx.shadowBlur = 10;
+      }
+      ctx.font = '34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(o.emoji, 0, 12);
+      ctx.restore();
+    });
+
+    // Player inbox tray
+    ctx.save();
+    ctx.fillStyle = rayAI.phase !== 'idle' ? '#4c7dff' : '#7667c9';
+    ctx.strokeStyle = rayAI.phase !== 'idle' ? '#48e5ff' : '#25233a';
+    ctx.lineWidth = 4;
+    roundRectPath(
+      ctx,
+      player.x - player.w / 2,
+      player.y - player.h / 2,
+      player.w,
+      player.h,
+      10
+    );
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '27px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📥', player.x, player.y + 9);
+    ctx.restore();
+
+    // Ray AI robot cat on main canvas when intro or sweeping (or previewed on home screen)
+    if (rayAI.phase !== 'idle') {
+      const dur = rayAI.phase === 'intro' ? RAY_INTRO_DURATION : RAY_SWEEP_DURATION;
+      const ratio = rayAI.phase === 'intro' ? 1 : rayAI.timer / dur;
+      const scale = rayAI.phase === 'intro' ? 1.45 : 1.25;
+      renderRayAIOnContext(ctx, rayAI.x, rayAI.y, t, scale, ratio, rayAI.beamTarget);
+      const badgeText =
+        rayAI.phase === 'intro'
+          ? 'RAY AI BOOTING'
+          : `RAY AI ${rayAI.timer.toFixed(1)}s`;
+      drawCatLabel(rayAI.x, rayAI.y + 42 * (scale * 0.8), badgeText, '#082f49', '#67e8f9');
+    }
+
+    // Particles
+    particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Floating popups
+    popups.forEach(pop => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.font = `900 ${Math.round(14 * pop.scale)}px system-ui, -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#fff8e9';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // Render the 4 live mini-canvases on the home screen so all 3 cats + Ray AI match the play screen
+  function drawHomeRosterCanvases(t) {
+    if (!rcCeo || !rcCfo || !rcCoo || !rcRay) return;
+
+    const c1 = rcCeo.getContext('2d');
+    c1.clearRect(0, 0, 120, 82);
+    c1.fillStyle = '#fff7e6';
+    roundRectPath(c1, 2, 2, 116, 78, 10);
+    c1.fill();
+    renderCEOWhiskersOnContext(c1, 60, 47, t, 1.05, false, 0, false);
+
+    const c2 = rcCfo.getContext('2d');
+    c2.clearRect(0, 0, 120, 82);
+    c2.fillStyle = '#fff7e6';
+    roundRectPath(c2, 2, 2, 116, 78, 10);
+    c2.fill();
+    renderCFOPicklesOnContext(c2, 66, 47, t, 1.05, 2, 0);
+
+    const c3 = rcCoo.getContext('2d');
+    c3.clearRect(0, 0, 120, 82);
+    c3.fillStyle = '#fff7e6';
+    roundRectPath(c3, 2, 2, 116, 78, 10);
+    c3.fill();
+    renderCOOBiscuitOnContext(c3, 56, 48, t, 1.05, Math.sin(t * 1.4) > 0.35);
+
+    const c4 = rcRay.getContext('2d');
+    c4.clearRect(0, 0, 120, 82);
+    c4.fillStyle = '#0f172a';
+    roundRectPath(c4, 2, 2, 116, 78, 10);
+    c4.fill();
+    renderRayAIOnContext(c4, 60, 44, t, 1.05, 0.8 + Math.sin(t * 2) * 0.2, null);
+  }
+
+  function loop(ts) {
+    if (!running || paused) return;
+
+    const dt = Math.min((ts - last) / 16.67 || 1, 2);
+    last = ts;
+    const secDt = dt / 60;
+
+    elapsed += secDt;
+
+    if (statusTimer > 0) {
+      statusTimer = Math.max(0, statusTimer - secDt);
+      if (statusTimer === 0) {
+        statusMessage = printerState.broken
+          ? `Printer jammed! Catch ${PRINTER_REPAIR_GOAL - printerState.scrapProgress} more scraps or 🔧!`
+          : 'The printer is making threats again.';
+      }
+    }
+
+    if (toastTimer > 0) {
+      toastTimer = Math.max(0, toastTimer - secDt);
+      if (toastTimer === 0) {
+        chaosToastEl.classList.remove('show');
+      }
+    }
+
+    if (doomBarTimer > 0) {
+      doomBarTimer = Math.max(0, doomBarTimer - secDt);
+      if (doomBarTimer === 0) {
+        syncDoomLifeBar();
+      }
+    }
+
+    if (shakeTimer > 0) {
+      shakeTimer = Math.max(0, shakeTimer - dt);
+      if (shakeTimer === 0) shakePower = 0;
+    }
+
+    // During Ray AI pop-up intro, pause timer & falling hazards so the activation spotlight shines
+    if (rayAI.phase === 'intro') {
+      updateRayAI(dt, secDt, elapsed);
+      updateHud();
+      draw();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    // During major chaos event spotlight pop-up, pause timer & falling hazards dramatically
+    if (chaosSpotlight.active) {
+      updateChaosSpotlight(secDt);
+      updateHud();
+      draw();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    // Normal / sweeping progression
+    left -= secDt;
+    const drainRate = coffee < 35 ? 2.6 : 2.15;
+    coffee = Math.max(0, coffee - drainRate * secDt);
+
+    if (left <= 0) {
+      left = 0;
+      updateHud();
+      draw();
+      end(true);
+      return;
+    }
+
+    // Player tray movement
+    if (keys.ArrowLeft || keys.a || keys.A) {
+      player.x -= 7 * dt;
+    }
+    if (keys.ArrowRight || keys.d || keys.D) {
+      player.x += 7 * dt;
+    }
+    player.x = Math.max(75, Math.min(825, player.x));
+
+    updatePrinterState(dt, secDt, elapsed);
+    updateExecutiveCats(dt, secDt, elapsed);
+    updateRayAI(dt, secDt, elapsed);
+
+    eventCooldown -= secDt * (coffee < 35 ? 1.3 : 1.0);
+    if (eventCooldown <= 0 && rayAI.phase === 'idle' && !chaosSpotlight.active) {
+      eventCooldown = 6.5 + Math.random() * 4.0;
+      triggerRandomOfficeEvent();
+    }
+
+    spawn += dt;
+    if (spawn > Math.max(17, 43 - (60 - left) * 0.36)) {
+      spawn = 0;
+      spawnItem();
+    }
+
+    items.forEach(o => {
+      if (o.wobbleAmp > 0) {
+        o.phase += o.wobbleFreq * secDt;
+        o.x += Math.sin(o.phase) * o.wobbleAmp * dt;
+        o.x = Math.max(48, Math.min(852, o.x));
+        o.rot = Math.sin(o.phase) * 0.35;
+      }
+
+      if (cats.coo.blockZone && !o.hit) {
+        const bz = cats.coo.blockZone;
+        if (
+          Math.abs(o.x - bz.x) < bz.w / 2 + 14 &&
+          o.y > bz.y - bz.h / 2 - 12 &&
+          o.y < bz.y + bz.h / 2 + 8
+        ) {
+          o.x += o.x < bz.x ? -2.2 * dt : 2.2 * dt;
+          o.x = Math.max(55, Math.min(845, o.x));
+        }
+      }
+
+      o.y += o.v * dt;
+
+      if (
+        o.y > player.y - 15 &&
+        o.y < player.y + 20 &&
+        Math.abs(o.x - player.x) < player.w / 2 + 12
+      ) {
+        o.hit = true;
+
+        if (o.good) {
+          const isCoffee = o.kind === 'coffee' || o.emoji === '☕';
+          const isWrench = o.kind === 'wrench' || o.emoji === '🔧';
+          const isScrap = o.kind === 'scrap';
+          const pts = isWrench ? 20 : isCoffee ? 15 : isScrap ? 8 : 10;
+          score += pts;
+
+          if (isCoffee) {
+            coffee = Math.min(100, coffee + 22);
+            addPopup(o.x, o.y - 16, `+${pts} ☕ +22%`, '#7c3f1d', 1.05);
+          } else if (isWrench) {
+            addPopup(o.x, o.y - 16, `🔧 +${pts}`, '#0369a1', 1.1);
+            if (printerState.broken) {
+              fixPrinter('FIXED WITH 🔧!');
+            }
+          } else if (isScrap && printerState.broken) {
+            printerState.scrapProgress += 1;
+            addPopup(
+              o.x,
+              o.y - 16,
+              `SCRAP ${printerState.scrapProgress}/${PRINTER_REPAIR_GOAL} +${pts}`,
+              '#047857',
+              1.0
+            );
+            if (printerState.scrapProgress >= PRINTER_REPAIR_GOAL) {
+              fixPrinter('SCRAPS ASSEMBLED!');
+            }
+          } else {
+            addPopup(o.x, o.y - 16, `+${pts}`, '#1f7a5c', 1.0);
+          }
+
+          if (rayAI.phase === 'idle') {
+            streak += 1;
+            if (streak >= RAY_STREAK_TARGET) {
+              triggerRayAIPopup();
+            } else {
+              beep(isCoffee ? 780 : 580, 0.08, 'sine', 0.07);
+            }
+          } else {
+            beep(isCoffee ? 780 : 580, 0.08, 'sine', 0.06);
+          }
+
+          burst(o.x, o.y, isCoffee ? '#ffb84d' : '#65b99c', 9);
+        } else {
+          lives -= 1;
+          coffee = Math.max(0, coffee - 8);
+          if (lives === 1) {
+            triggerOneLifeDoomBar();
+            burst(o.x, o.y, '#ef4444', 10);
+            burst(o.x, o.y, '#facc15', 8);
+          }
+          addPopup(o.x, o.y - 16, `${o.emoji} -1 ♥`, '#be123c', 1.1);
+        }
+      } else if (o.y > 530) {
+        o.hit = true;
+
+        if (o.good) {
+          lives -= 1;
+          coffee = Math.max(0, coffee - 5);
+          if (lives === 1) {
+            triggerOneLifeDoomBar();
+            burst(o.x, 512, '#ef4444', 9);
+            burst(o.x, 512, '#facc15', 7);
+          }
+          addPopup(o.x, 492, 'MISSED -1 ♥', '#be123c', 1.0);
+        }
+      }
+    });
+
+    items = items.filter(o => !o.hit && o.y < 560);
+
+    particles.forEach(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 0.14 * dt;
+      p.life -= dt;
+    });
+    particles = particles.filter(p => p.life > 0);
+
+    popups.forEach(pop => {
+      pop.y -= 0.85 * dt;
+      pop.life -= secDt;
+    });
+    popups = popups.filter(pop => pop.life > 0);
+
+    if (lives <= 0) {
+      lives = 0;
+      updateHud();
+      draw();
+      end(false);
+      return;
+    }
+
+    updateHud();
+    draw();
+
+    requestAnimationFrame(loop);
+  }
+
+  // Idle animation loop for the home screen so characters & mini-canvases stay lively
+  function homePreviewLoop(ts) {
+    if (mode !== 'home') return;
+    previewTime = ts * 0.001;
+    draw();
+    drawHomeRosterCanvases(previewTime);
+    requestAnimationFrame(homePreviewLoop);
+  }
+
+  // Animation loop for the Corporate Collapse flames + cats scene
+  function collapseSceneLoop(ts) {
+    if (mode !== 'gameover' || lives > 0) return;
+    previewTime = ts * 0.001;
+    draw();
+    requestAnimationFrame(collapseSceneLoop);
+  }
+
+  // Keyboard controls
+  document.addEventListener('keydown', e => {
+    keys[e.key] = true;
+
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+      if (mode === 'playing' || mode === 'paused') {
+        e.preventDefault();
+        togglePause();
+      }
+    }
+
+    if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('keyup', e => {
+    keys[e.key] = false;
+  });
+
+  // Pointer & touch movement
+  function move(e) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const rawX = ((e.clientX - r.left) * 900) / r.width;
+    player.x = Math.max(75, Math.min(825, rawX));
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {
+      // Ignore if pointer capture is unavailable
+    }
+    move(e);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (e.buttons || e.pointerType === 'touch') {
+      move(e);
+    }
+  });
+
+  document.getElementById('start').onclick = start;
+  pauseBtn.onclick = togglePause;
+
+  document.getElementById('sound').onclick = () => {
+    muted = !muted;
+    document.getElementById('sound').textContent = muted ? '🔇 SOUND' : '🔊 SOUND';
+    if (!muted) beep(600, 0.08, 'sine', 0.06);
+  };
+
+  tipEl.textContent =
+    'CATCH 📄 + ☕ • PRINTER JAM: CATCH 4 SCRAPS OR 🔧 • 8 STREAK = RAY AI ⚡ • DODGE 📅 + 🧶';
+
+  overlay.classList.add('dark-scene-overlay');
+  draw();
+  drawHomeRosterCanvases(0);
+  requestAnimationFrame(homePreviewLoop);
+})();
+</script>
+</body>
+</html>
