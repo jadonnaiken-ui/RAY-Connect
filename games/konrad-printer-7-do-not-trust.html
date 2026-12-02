@@ -145,9 +145,10 @@
     ["Printing 47 copies of 'Hi'", 'ERROR: SUCCESS', 'TRAY 4 IS ON FIRE (jk)', 'I print therefore I am.'],
     ['AAAAAAAAAAAAAA', 'I AM THE MEETING NOW', 'REPLACE YOUR LIFE CHOICES', 'PRINT. PRINT. PRINT.']
   ];
+  // rank is based on seconds survived; the top rank needs the last 10 seconds of the shift
   var RANKS = [
-    [0, 'Unpaid Intern'], [25, 'Junior Paper Pusher'], [60, 'Senior Associate of Bin Operations'],
-    [110, 'Regional Manager of Catching'], [170, 'VP of Paperwork'], [250, 'Chief Executive Bin Officer']
+    [0, 'Unpaid Intern'], [15, 'Junior Paper Pusher'], [30, 'Senior Associate of Bin Operations'],
+    [45, 'Regional Manager of Catching'], [60, 'VP of Paperwork'], [80, 'Chief Executive Bin Officer']
   ];
   var SHIFT = 90;
 
@@ -156,14 +157,14 @@
   var items = [], parts = [], pops = [], inks = [];
   var spawnT = 0.6, slowT = 0, shake = 0, nextEvent = 9, evt = null;
   var queue = 0, queueT = 0, queueSpread = 1;
-  var lastCause = '', binMood = 0, moodT = 0, dyingT = 0, survived = false;
+  var aliveTime = 0, lastCause = '', binMood = 0, moodT = 0, dyingT = 0, survived = false;
   var msg = MSGS[0][0], msgT = 0;
   var banner = { text: '', t: 0, col: '#fff' };
   var bin = { x: W / 2, tx: W / 2, w: 112, y: H - 100 };
   var pr = { x: W / 2, tx: W / 2, nt: 1 };
   var keys = { l: false, r: false };
 
-  function diff() { return Math.min(1, elapsed / SHIFT); }
+  function diff() { return Math.min(1, elapsed / 70); }
   function mult() { return 1 + Math.min(4, Math.floor(combo / 8)); }
 
   function reset() {
@@ -212,8 +213,8 @@
       type: type || pickType(d),
       x: pr.x + (Math.random() - .5) * 50, y: 168,
       vx: (Math.random() - .5) * 170 * (.5 + d) * spread,
-      vy: 40 + Math.random() * 60 + d * 90,
-      g: 280 + d * 480 + (evt && evt.type === 'frenzy' ? 120 : 0),
+      vy: 40 + Math.random() * 60 + d * 110,
+      g: 300 + d * 540 + (evt && evt.type === 'frenzy' ? 120 : 0),
       rot: 0, vr: (Math.random() - .5) * 6,
       emoji: MEMES[Math.random() * MEMES.length | 0]
     });
@@ -286,7 +287,7 @@
     if (strikes >= 3) beginEnd(false);
   }
   function beginEnd(win) {
-    state = 'dying'; dyingT = win ? 1.1 : 1.0; survived = win;
+    state = 'dying'; dyingT = win ? 1.1 : 1.0; survived = win; aliveTime = elapsed;
     if (win) { score += 50; pop(W / 2, 330, '+50 SURVIVED THE SHIFT', '#ffd23f', 26); sfx.win(); confetti(W / 2, 300, 50, ['#ffd23f', '#ff9de2', '#9be7ff', '#fff']); }
     else sfx.over();
   }
@@ -327,7 +328,7 @@
 
     pr.nt -= dt;
     if (pr.nt <= 0) { pr.tx = 90 + Math.random() * (W - 180); pr.nt = 1.3 - .9 * d + Math.random() * .6; }
-    var ps = (70 + 270 * d) * (evt && evt.type === 'update' ? 0 : 1);
+    var ps = (80 + 300 * d) * (evt && evt.type === 'update' ? 0 : 1);
     var dx = pr.tx - pr.x;
     pr.x += Math.sign(dx) * Math.min(Math.abs(dx), ps * dt);
 
@@ -339,7 +340,7 @@
       spawnT -= dt;
       if (spawnT <= 0) {
         spawn();
-        spawnT = (evt && evt.type === 'frenzy') ? .17 : (1.05 - .75 * Math.pow(d, .8)) * (.75 + Math.random() * .5);
+        spawnT = (evt && evt.type === 'frenzy') ? .17 : (1.0 - .78 * Math.pow(d, .8)) * (.75 + Math.random() * .5);
       }
     }
     if (queue > 0) {
@@ -576,7 +577,7 @@
       ctx.fillText('⚠️', W / 2 - 28 + i * 28, 21);
     }
     ctx.globalAlpha = 1;
-    var mins = Math.floor(diff() * 60);
+    var mins = Math.floor(Math.min(1, elapsed / SHIFT) * 60);
     var clock = mins >= 60 ? '5:00 PM' : '4:' + (mins < 10 ? '0' : '') + mins + ' PM';
     ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 17px sans-serif';
     ctx.fillText('🕓 ' + clock, W - 48, 21);
@@ -607,7 +608,7 @@
     $('oEmoji').textContent = survived ? '🎉' : '📦';
     $('oTitle').textContent = survived ? '5:00 PM! GO HOME!' : "YOU'RE FIRED";
     $('oScore').textContent = score + ' pts';
-    $('oRank').textContent = 'Your rank: ' + rankFor(score);
+    $('oRank').textContent = 'Survived ' + Math.floor(aliveTime) + 's · Rank: ' + rankFor(aliveTime);
     $('oCause').textContent = survived ? 'You survived the whole shift. Nobody has ever done this. (Probably.)' : (CAUSES[lastCause] || '');
     $('oBest').textContent = 'Best this session: ' + best;
     $('over').classList.remove('hidden');
