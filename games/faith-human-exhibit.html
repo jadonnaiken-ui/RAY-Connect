@@ -42,6 +42,7 @@ body.side #act small{font-size:12px;padding:0 4px}
 body.side #hint{left:auto;right:6px;margin:0;bottom:134px;width:104px;padding:6px;font-size:13px;border-radius:14px}
 .big{font-size:54px;font-weight:bold;color:#2f6b4f;line-height:1.1}
 .small{font-size:14px;margin-bottom:10px}
+.fun{font-size:13px;line-height:1.4;color:#6b4a2b;margin:-4px 0 10px}.fun b{color:#d9482b}
 .board[hidden]{display:none}
 .pick{display:flex;gap:10px;justify-content:center;margin-bottom:8px}
 .pick button{flex:1;max-width:180px;display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 8px;background:#fff;color:#33241a;border:3px solid #cbb98f;border-radius:14px;box-shadow:none;font-size:17px}
@@ -56,11 +57,12 @@ body.side #hint{left:auto;right:6px;margin:0;bottom:134px;width:104px;padding:6p
 .stars{font-size:28px;line-height:1.15;letter-spacing:3px;color:#e89b00}
 .quote{font-size:17px;font-weight:bold;line-height:1.25}
 @media (max-height:700px){.card{padding:8px 14px}h1{font-size:26px}.lead{margin:0 0 5px;font-size:13px}.board{font-size:12px;line-height:1.25;padding:5px 10px}.board p{margin:1px 0}.pick{margin-bottom:5px}.pick canvas{width:36px;height:40px}.choose{margin-bottom:2px}.how{margin:5px 0 0;font-size:13px}.power{font-size:12px;margin:4px 0;padding:3px 6px}.keys{font-size:11px;margin-bottom:5px}#start button{font-size:16px}#go{padding:7px 24px}}
-@media (max-height:560px){.card{width:min(760px,100%);padding:8px 14px}h1{font-size:24px}.big{font-size:30px}.stars{font-size:22px}.quote{font-size:14px}.small{margin-bottom:6px}button{font-size:16px;padding:7px 24px}#mute{font-size:20px}.who{margin-top:2px}}
+@media (max-height:560px){.card{width:min(760px,100%);padding:8px 14px}h1{font-size:24px}.big{font-size:30px}.stars{font-size:22px}.quote{font-size:14px}.small{margin-bottom:6px}.fun{font-size:12px;margin:-2px 0 6px}button{font-size:16px;padding:7px 24px}#mute{font-size:20px}.who{margin-top:2px}}
 @media (max-height:560px) and (min-width:540px){.cols{display:flex;gap:12px;align-items:center}.cols>div{flex:1;min-width:0}}
 /* very small phones: tighten the start card so Start is on screen without scrolling */
 @media (max-height:360px),(max-width:359px) and (max-height:600px){#start{padding:4px}#start .card{padding:3px 10px 6px;border-width:4px;box-shadow:none}#start h1{font-size:19px}#start .lead{font-size:11.5px;margin:0 0 2px}.choose{display:none}.pick{margin-bottom:3px}.pick button{font-size:14px;padding:0 4px}.pick canvas{width:27px;height:30px}.board{font-size:11px;line-height:1.18;padding:3px 7px;border-width:2px}.board h2{margin:0}.board p{margin:0}.how{font-size:12px;margin-top:3px;line-height:1.2}.power{font-size:11px;line-height:1.2;margin:3px 0;padding:2px 5px}.keys{font-size:10.5px;margin-bottom:6px;line-height:1.15}#start #go{font-size:15px;padding:5px 22px}}
 @media (max-width:359px) and (max-height:520px){#start .keys{display:none}#start .lead{font-size:11px}.board{font-size:10.5px}}
+
 </style>
 </head>
 <body>
@@ -115,6 +117,7 @@ body.side #hint{left:auto;right:6px;margin:0;bottom:134px;width:104px;padding:6p
     <div class="quote" id="oRating"></div>
   </div>
   <p class="small" id="oStats"></p>
+  <p class="fun" id="oFun"></p>
   <button id="again"></button>
 </div></div>
 
@@ -126,7 +129,7 @@ body.side #hint{left:auto;right:6px;margin:0;bottom:134px;width:104px;padding:6p
 
 <script>
 "use strict";
-const FREEDOM_TARGET=1200; // ← points needed to win your freedom. Change this one number to tune it.
+const FREEDOM_TARGET=1300; // ← points needed to win your freedom. Change this one number to tune it.
 const $=id=>document.getElementById(id), cv=$('c'), X=cv.getContext('2d');
 const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0],
   clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -176,6 +179,7 @@ const SFX={
   act:()=>{tone(900,1300,.16,'sine',.2);tone(1300,700,.3,'sine',.18,.18,9);},
   event:()=>[660,880,660,990].forEach((f,i)=>tone(f,f,.11,'square',.09,i*.1)),
   shutter:()=>{tone(2400,500,.05,'square',.14);tone(1800,300,.07,'square',.12,.09);},
+  whistle:()=>[0,.09,.18,.27,.36,.45].forEach((d,i)=>tone(i%2?3000:2600,i%2?3000:2600,.08,'sine',.13,d)),
   over:win=>{
     const boing=at=>tone(110,440,.4,'sine',.28,at,17),squeak=at=>{tone(900,1800,.09,'square',.08,at);tone(1800,900,.12,'square',.08,at+.12);};
     if(win){ // kazoo fanfare, slide whistle, boing, rubber duck
@@ -575,6 +579,7 @@ function act(){
     // whatever it was plotting is forgotten, so it restarts gently
     if(a.enter<=0){a.mode=a.type==='goat'?'roam':'go';a.t=rnd(1.2,2.2);a.run=3;a.loot=false;}
   }
+  froze+=n;
   float(P.x,P.y-86,P.poseKind?'*awkward wave*':'*checks phone*','#fff',19,1.4);
   float(P.x,P.y-60,n?n+(n>1?' animals':' animal')+' frozen. Escape!':'Too far away. Nobody froze.','#7ff6ff',23,1.6);
   if(n)crowdReact('cards');
@@ -591,21 +596,24 @@ const EVENTS={
   feeding:{icon:'🥕',name:'FEEDING TIME!',tip:'Animals are busy eating. Points ×2!',col:'#c96f00'},
   selfie:{icon:'📸',name:'SELFIE STAMPEDE!',tip:'Each flash freezes everyone, you too.',col:'#8e44ad'},
   sprinkler:{icon:'💦',name:'SPRINKLER SURPRISE!',tip:'Slippery ground. Everyone slows down.',col:'#1b77b5'},
-  cart:{icon:'🛺',name:"ZOOKEEPER'S GOLF CART!",tip:'It won\'t stop. Get out of its way!',col:'#277a44'}
+  cart:{icon:'🛺',name:"ZOOKEEPER'S GOLF CART!",tip:'It won\'t stop. Get out of its way!',col:'#277a44'},
+  guard:{icon:'💂',name:'SECURITY CHECK!',tip:'The whistle freezes everyone, you too.',col:'#2c5f8a'}
 };
-const CART_WARN=1.3,SNAP=.8,SPRINKLERS=[[.28,.28],[.68,.48],[.32,.72],[.74,.86]];
+const CART_WARN=1.3,SNAP=.8,WHISTLE=1,SPRINKLERS=[[.28,.28],[.68,.48],[.32,.72],[.74,.86]];
 let ev=null,evQueue=[]; // only ever one event at a time
 const is=type=>!!ev&&ev.type===type,snapped=()=>!!ev&&ev.hold>0;
 // times are seconds into the level; every event finishes before the level does
 function planEvents(n){
   if(n===0)return[];
-  if(n===1)return[{at:rnd(3.5,10),type:pick(['feeding','selfie']),dur:rnd(5,8)}];
+  if(n===1){const at=rnd(3.5,5),dur=rnd(4.5,6); // one event, then the security guard strolls through
+    return[{at,dur,type:pick(['feeding','selfie'])},{at:at+dur+rnd(1.2,2),dur:5.2,type:'guard'}];}
   const at=rnd(2.5,3.5),dur=rnd(5.5,7),next=at+dur+rnd(1,1.8);
   return[{at,dur,type:pick(['sprinkler','cart'])},{at:next,dur:rnd(5,7),type:'feeding'}]; // then some relief
 }
 function beginEvent(e){
   ev={type:e.type,dur:e.dur,t:0,hold:0,next:1.5};
   if(ev.type==='cart'){const dir=Math.random()<.5?1:-1;ev.cart={x:dir>0?-90:W+90,y:H*rnd(.36,.64),dir,isCart:true};}
+  if(ev.type==='guard'){const dir=Math.random()<.5?1:-1;ev.guard={x:dir>0?-60:W+60,y:H*rnd(.36,.62),dir};ev.heldT=0;ev.whistled=false;ev.say=0;}
   SFX.event();
 }
 function endEvent(){
@@ -653,7 +661,7 @@ const POKES={
   gary:['Oi. No tapping the exhibit.','Is this part of the tour?','I paid £22 for this.','Have you seen my keys?'],
   brenda:['Brenda is being poked.','Brenda did not care for that.','Snack? No? Suit yourself.','Brenda is making a note.']
 };
-let pokes=0,quacks=0,tapWait=0;
+let pokes=0,quacks=0,tapWait=0,froze=0,finale=null; // froze: animals charmed with Act Natural; finale: the walk to the open exit
 function tap(x,y){
   if(state!=='play'||tapWait>0)return;
   const near=(px,py,r)=>Math.hypot(x-px,y-py)<r,sign=signs.find(s=>Math.abs(x-s.x)<s.w/2+8&&Math.abs(y-s.y)<s.h/2+8);
@@ -675,7 +683,7 @@ function start(){
   musicStop();initAudio();cutSound();SFX.start();pops=[];partyStop();pa=null;resetPA();crowd.t=0;
   state='start';layout();
   state='play';
-  P={x:W/2,y:H/2,vx:0,vy:0,r:17,inv:1,face:1,walk:0,oh:0,snack:true,snackT:0,cd:0,pose:0,poseKind:1,spin:0};pulse=hintT=pokes=quacks=tapWait=barHintT=0;barCovered=false;
+  P={x:W/2,y:H/2,vx:0,vy:0,r:17,inv:1,face:1,walk:0,oh:0,snack:true,snackT:0,cd:0,pose:0,poseKind:1,spin:0};pulse=hintT=pokes=quacks=tapWait=barHintT=froze=0;finale=null;barCovered=false;
   animals=[];items=[];floats=[];parts=[];score=0;hearts=3;elapsed=0;spawnT=1;shake=0;got=0;lastTick=0;
   for(const k in keys)keys[k]=false;touch.on=false;
   startLevel(0);intro=INTRO;
@@ -719,12 +727,33 @@ function partyTick(dt){
   }
   party.bits=party.bits.filter(p=>p.y<innerHeight+30&&p.x>-60&&p.x<innerWidth+60);
 }
+const FINALE_T=3.6; // seconds of walking out before the Freedom card
+function finaleTick(dt){
+  const f=finale;if(!f||state!=='over')return;
+  f.t+=dt;
+  const s=signs.find(q=>q.t.startsWith('EXIT'));if(!s)return;
+  const ax=s.x-s.w/2-30,ay=s.y,bx=W+70;let nx,ny;
+  if(f.t<2){const k=f.t/2;nx=f.sx+(ax-f.sx)*k;ny=f.sy+(ay-f.sy)*k;}
+  else{const k=Math.min(1,(f.t-2)/1.4);nx=ax+(bx-ax)*k;ny=ay;}
+  if(dt>0){P.vx=(nx-P.x)/dt;P.vy=(ny-P.y)/dt;}
+  if(Math.abs(nx-P.x)>.01)P.face=nx>P.x?1:-1;
+  P.x=nx;P.y=ny;P.inv=0;P.oh=0;P.pose=0;
+  P.walk+=dt*Math.min(400,Math.hypot(P.vx,P.vy))*.07;
+  for(const a of animals)a.face=P.x>a.x?1:-1;
+  if(!f.flip&&f.t>.9){f.flip=true;SFX.ping(50);}
+  if(!f.said&&f.t>1.3){f.said=true;float(Math.min(W-200,s.x),s.y-62,'Exit through the gift shop!','#fff',20,2);}
+}
 // how the round ended: true = time ran out, false = dignity gone, 'free' = reached the Freedom target
 function end(win){
   state='over';touch.on=false;
   const prev=best;best=Math.max(best,score);
   const free=win==='free';
-  if(free){flash=.5;shake=.55;SFX.freedom();partyStart();marchStart(3.5);} // ta-da! then the band marches on
+  if(free){flash=.5;shake=.55;SFX.freedom();partyStart();marchStart(3.5); // ta-da! then the band marches on
+    // the exit sign flips to OPEN and the human walks out while everyone claps
+    ev=null;banner=null;pa=null;floats=[];crowdReact('cheer');
+    for(const a of animals){a.mode='rest';a.z=0;a.frozen=0;a.vx=a.vy=0;a.loot=false;}
+    Object.assign(P,{inv:0,oh:0,pose:0,spin:0,vx:0,vy:0});
+    finale={t:0,sx:P.x,sy:P.y,flip:false,said:false};}
   else SFX.over(win);
   $('over').classList.toggle('free',free);
   $('oTitle').textContent=free?'FREEDOM!':win?'CLOSING TIME!':'DIGNITY: GONE';
@@ -737,8 +766,13 @@ function end(win){
   $('oStars').setAttribute('aria-label',stars+' out of 5 stars');
   $('oRating').textContent=`“${freshReview(stars)} ${stars} star${stars>1?'s':''}.”`;
   $('oStats').textContent=`${got} goodies · ${hearts} dignity left · `+(score>prev&&prev>0?'🎉 NEW BEST!':'best this visit: '+best);
+  // silly extras: the photo count is pure nonsense, the rest is real
+  const verdict=pick(free?['Unanimous. Off you go.','Approved. Mind the gate.']:win?['Tolerable. Do come back.','Mixed, leaning positive.','Acceptable. Mostly.']:['The union will be in touch.','Pending. Forever.','Not great. Not our fault.']);
+  const gap=FREEDOM_TARGET-score; // a nudge to try again: how far from freedom was that?
+  const nudge=free?'':`<b>🔓 ${gap<=100?`SO close: just ${gap} points from freedom!`:gap<=400?`Freedom was only ${gap} points away.`:`Score ${FREEDOM_TARGET} to win your freedom.`}</b><br>`;
+  $('oFun').innerHTML=`${nudge}🐾 Animals charmed: ${froze} · Union verdict: ${verdict}`;
   $('again').textContent=score<best?`🔁 Rematch: beat ${best}`:score?`🔁 Now beat ${score}!`:'🔁 Try scoring. Even once.';
-  setTimeout(()=>{if(state==='over'){$('over').hidden=false;$('again').disabled=true;setTimeout(()=>$('again').disabled=false,500);}},free?1500:900);
+  setTimeout(()=>{if(state==='over'){$('over').hidden=false;$('again').disabled=true;setTimeout(()=>$('again').disabled=false,500);}},free?FINALE_T*1000:900);
 }
 function hit(a){
   hearts--;P.inv=2.4;P.oh=1.2;shake=.4;SFX.hit();SFX[a.type]();crowdReact('gasp');
@@ -772,6 +806,14 @@ function update(dt){
   if(is('selfie')){
     if(ev.hold>0){ev.hold-=dt;return;} // caught on camera: nothing moves (the clock still runs)
     if(ev.t>=ev.next&&ev.dur-ev.t>SNAP){ev.hold=SNAP;ev.next+=1.8;flash=.4;SFX.shutter();return;}
+  }
+  if(is('guard')){ // he walks across the zoo, stops once to blow his whistle, and everyone freezes for a second
+    if(ev.hold>0)ev.heldT+=dt;
+    const g=ev.guard,k=clamp((ev.t-ev.heldT)/(ev.dur-WHISTLE),0,1);
+    g.x=g.dir>0?-60+(W+120)*k:W+60-(W+120)*k;
+    if(ev.say>0)ev.say-=dt;
+    if(ev.hold>0){ev.hold-=dt;return;}
+    if(!ev.whistled&&k>=.5){ev.whistled=true;ev.hold=WHISTLE;ev.say=3.4;flash=.25;SFX.whistle();return;}
   }
   const wet=is('sprinkler');
   if(is('cart')){const c=ev.cart,k=clamp((ev.t-CART_WARN)/(ev.dur-CART_WARN),0,1);c.x=c.dir>0?-90+(W+180)*k:W+90-(W+180)*k;}
@@ -1060,6 +1102,11 @@ function drawGround(now){ // event scenery under the characters
     for(let k=0;k<5;k++)txt(X,c.dir>0?'»':'«',W*(.12+k*.19),c.y,54,'#fff','center','#d92d20');
   }
 }
+function drawGuard(g,now){ // 💂 with a very small whistle
+  const hold=snapped(),bob=hold?0:Math.abs(Math.sin(now*9))*5;
+  ell(X,g.x,g.y+24,24,9,'#00000030');
+  emo(X,'💂',g.x,g.y-bob,54);
+}
 function drawCart(c,now){
   const O='#33241a',y=c.y+Math.sin(now*22)*1.5;
   ell(X,c.x,c.y+30,72,12,'#0003');
@@ -1215,6 +1262,13 @@ function render(now){
       if(o.rare){emo(X,'✨',o.x+Math.cos(now*3)*27,y+Math.sin(now*3)*27,13);if(!x2)txt(X,String(o.v),o.x,y+31,14,'#fff','center','#176a80');}
       if(x2){ell(X,o.x,y,24,24,0,'#ffb300',4);txt(X,'×2',o.x+18,y-18,20,'#ffe14d','center','#7a3a00');}
     }
+    if(finale&&finale.t>.9){ // the EXIT sign flips to OPEN
+      const s=signs.find(q=>q.t.startsWith('EXIT'));
+      if(s){const k=Math.min(1,(finale.t-.9)*4),pop=1+Math.sin(k*Math.PI)*.18,fs=clamp(10.5/S,13,24),lines=fs>14?['EXIT:','OPEN']:['EXIT: OPEN'],lh=fs*1.12;
+        X.save();X.translate(s.x,s.y);X.scale(pop,pop);
+        box(X,-s.w/2,-s.h/2,s.w,s.h,6,'#e4ffd9','#2f6b4f',3);
+        lines.forEach((l,i)=>txt(X,l,0,1+(i-(lines.length-1)/2)*lh,fs,'#1f7a3a'));X.restore();}
+    }
     drawPig(now); // above the goodies, below the characters
     if(pendingA){ // entry marker, kept below the exhibit sign
       const top=banner?Math.max(46,(HUD+66-OY)/S):46,x=clamp(pendingA.x,46,W-46),y=clamp(pendingA.y,top,H-52),s=1+Math.sin(now*14)*.15;
@@ -1226,13 +1280,15 @@ function render(now){
     if(state==='play'&&catchable()){ // reach preview: pressing now would freeze someone
       X.save();X.setLineDash([14,10]);X.lineDashOffset=-now*30;ell(X,P.x,P.y,ACT_R,ACT_R,'#7ff6ff1c','#fff',3.5);X.restore();
     }
-    const depth=o=>o.z?o.y+1e4:o.y,all=[...animals,P,...(is('cart')?[ev.cart]:[])].sort((a,b)=>depth(a)-depth(b)); // flyers on top
+    const depth=o=>o.z?o.y+1e4:o.y,all=[...animals,P,...(is('cart')?[ev.cart]:[]),...(is('guard')?[{isGuard:true,x:ev.guard.x,y:ev.guard.y,dir:ev.guard.dir}]:[])].sort((a,b)=>depth(a)-depth(b)); // flyers on top
     for(const o of all){
       if(o===P){drawHuman(snapped()?0:now);continue;}
       if(o.isCart){drawCart(o,now);continue;}
+      if(o.isGuard){drawGuard(o,now);continue;}
       const stuck=o.frozen>0;
       if(stuck)ell(X,o.x,o.y+o.r*.5,o.r*1.7,o.r*.9,'#7ff6ff88','#fff',3); // icy patch
       drawAnimal(o,stuck||snapped()?o.seed:now); // a frozen clock holds the pose
+      if(finale)emo(X,'👏',o.x,o.y-(o.z||0)-o.r-20-Math.abs(Math.sin(now*9+o.seed))*7,22); // everyone claps
       if(stuck){ // heart eyes, plus a bar showing how long the freeze has left
         const y=Math.max(18,o.y-(o.z||0)-(o.type==='llama'?72:56));
         emo(X,'😍',o.x,y,22);box(X,o.x-24,y+13,48,8,4,'#33241a');box(X,o.x-22,y+15,Math.max(4,44*o.frozen/FREEZE),4,2,'#7ff6ff');
@@ -1327,6 +1383,18 @@ function drawEventHud(now){
     if(snapped()){X.strokeStyle='#fff';X.lineWidth=14;X.strokeRect(OX+7,OY+7,W*S-14,H*S-14);txt(X,'📸 FREEZE!',vw/2,OY+H*S*.36,s*2.2,'#fff','center','#8e44ad');}
     else if(ev.next-ev.t<.6&&ev.dur-ev.next>SNAP)txt(X,'say cheese…',vw/2,OY+H*S*.36,s*1.4,'#fff','center','#8e44ad');
   }
+  if(is('guard')){
+    const k=(ev.t-ev.heldT)/(ev.dur-WHISTLE),mid=side?(vw-116)/2:vw/2;
+    if(snapped()){X.strokeStyle='#fff';X.lineWidth=14;X.strokeRect(OX+7,OY+7,W*S-14,H*S-14);txt(X,'PHWEEET!',vw/2,OY+H*S*.36,s*2.2,'#fff','center','#2c5f8a');}
+    else if(!ev.whistled&&k>.38)txt(X,'*inhales*',vw/2,OY+H*S*.36,s*1.4,'#fff','center','#2c5f8a');
+    if(ev.say>0){ // the announcement
+      const L=['Please remain calm.','This is a drill.','It is not a drill.'];
+      X.font=`bold ${s}px "Trebuchet MS",system-ui,sans-serif`;
+      const w=Math.max(...L.map(l=>X.measureText(l).width))+26,h=L.length*s*1.3+12,x=mid-w/2,y=HUD+6;
+      X.globalAlpha=Math.min(1,ev.say*2.5);box(X,x,y,w,h,10,'#263a5c','#fff6dc',2.5);
+      L.forEach((l,i)=>txt(X,(i?'':'📢 ')+l,mid,y+6+s*1.3*(i+.5)+1,s,'#fff6dc'));X.globalAlpha=1;
+    }
+  }
   const title=big?e.icon+' '+e.name:`${e.icon} ${e.name} ${Math.ceil(left)}s`,ts=big?s*1.15:s*.95;
   X.font=`bold ${ts}px "Trebuchet MS",system-ui,sans-serif`;let w=X.measureText(title).width;
   if(big){X.font=`bold ${s*.9}px "Trebuchet MS",system-ui,sans-serif`;w=Math.max(w,X.measureText(e.tip).width);}
@@ -1337,6 +1405,7 @@ function drawEventHud(now){
   if(big)txt(X,e.tip,mid,y+s*2.6,s*.9,'#fff');
   box(X,x+10,y+h-7,Math.max(4,(w-20)*left/ev.dur),4,2,'#ffe14d');
 }
+
 
 /* ---------- input ---------- */
 const KEY={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down'};
@@ -1367,7 +1436,7 @@ let last=performance.now();
 function frame(ms){
   const dt=Math.min(.05,Math.max(0,(ms-last)/1000));last=ms;
   if(state==='play'&&!document.hidden)update(dt);
-  musicSync();effects(dt);render(ms/1000);partyTick(dt);
+  finaleTick(dt);musicSync();effects(dt);render(ms/1000);partyTick(dt);
   requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{
