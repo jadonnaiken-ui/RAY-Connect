@@ -135,13 +135,14 @@
     "authors": [
       "Ellane Kotze"
     ],
-    "llm": "Gemini",
+    "llm": "Claude",
     "file": "games/ellane-the-pawfice-apocalypse.html",
-    "blurb": "Tuxedo cats run the office—catch 📄 & ☕, dodge 📅 & 🧶, summon Ray AI, survive 60s of purr-chaos!",
+    "blurb": "Your bosses are cats and the office is on fire. Catch red meetings, dodge blue, survive 60 seconds.",
     "emoji": "🎩😼🔥",
     "added": "2026-12-02",
-    "version": 1,
+    "version": 2,
     "award": null,
+    "updated": "2026-12-03",
     "thumbnail": "games/thumbs/ellane-the-pawfice-apocalypse.jpg",
     "photo": "games/photos/ellane-the-pawfice-apocalypse.jpg"
   }
