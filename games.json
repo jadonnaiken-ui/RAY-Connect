@@ -162,5 +162,21 @@
     "updated": "2026-12-04",
     "thumbnail": "games/thumbs/khanyisa-airport-security-nothing-to-declare.jpg",
     "photo": "games/photos/khanyisa-airport-security-nothing-to-declare.jpg"
+  },
+  {
+    "slug": "benjamin-skyrim-but-it-s-q4",
+    "title": "Skyrim but it's Q4",
+    "authors": [
+      "Benjamin Truter"
+    ],
+    "llm": "Other",
+    "file": "games/benjamin-skyrim-but-it-s-q4.html",
+    "blurb": "Will you get the blessing of the 4 AND defeat the deadline - why do the characters look familiar?",
+    "emoji": "𖤍",
+    "added": "2026-12-04",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/benjamin-skyrim-but-it-s-q4.jpg",
+    "photo": "games/photos/benjamin-skyrim-but-it-s-q4.jpg"
   }
 ]
