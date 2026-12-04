@@ -145,5 +145,20 @@
     "updated": "2026-12-03",
     "thumbnail": "games/thumbs/ellane-the-pawfice-apocalypse.jpg",
     "photo": "games/photos/ellane-the-pawfice-apocalypse.jpg"
+  },
+  {
+    "slug": "khanyisa-airport-security-nothing-to-declare",
+    "title": "Airport Security: Nothing To Declare",
+    "authors": [
+      "Khanyisa Zaka"
+    ],
+    "llm": "Claude",
+    "file": "games/khanyisa-airport-security-nothing-to-declare.html",
+    "blurb": "A 90-second airport shift: inspect ridiculous luggage, follow changing rules and avoid getting fired",
+    "emoji": "🛂",
+    "added": "2026-12-04",
+    "version": 1,
+    "award": null,
+    "photo": "games/photos/khanyisa-airport-security-nothing-to-declare.jpg"
   }
 ]
