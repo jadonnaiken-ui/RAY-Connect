@@ -178,5 +178,21 @@
     "award": null,
     "thumbnail": "games/thumbs/benjamin-skyrim-but-it-s-q4.jpg",
     "photo": "games/photos/benjamin-skyrim-but-it-s-q4.jpg"
+  },
+  {
+    "slug": "calvin-gatekeeper",
+    "title": "Gatekeeper",
+    "authors": [
+      "Calvin Norris"
+    ],
+    "llm": "Claude",
+    "file": "games/calvin-gatekeeper.html",
+    "blurb": "Six arms, one door: bounce \"quick questions,\" let the coffee in, keep the Boss zen all week.",
+    "emoji": "🚪",
+    "added": "2026-12-07",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/calvin-gatekeeper.jpg",
+    "photo": "games/photos/calvin-gatekeeper.jpg"
   }
 ]
