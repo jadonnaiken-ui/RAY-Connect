@@ -227,5 +227,21 @@
     "updated": "2026-12-07",
     "thumbnail": "games/thumbs/zoeui-slay-or-sablay-fail.jpg",
     "photo": "games/photos/zoeui-slay-or-sablay-fail.jpg"
+  },
+  {
+    "slug": "kibira-ray-assemble",
+    "title": "RAY Assemble",
+    "authors": [
+      "Kibira Kadenge"
+    ],
+    "llm": "Claude",
+    "file": "games/kibira-ray-assemble.html",
+    "blurb": "🦸💥 RAY Assemble: The Busywork Endgame 📅👾",
+    "emoji": "🎮",
+    "added": "2026-12-07",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/kibira-ray-assemble.jpg",
+    "photo": "games/photos/kibira-ray-assemble.jpg"
   }
 ]
