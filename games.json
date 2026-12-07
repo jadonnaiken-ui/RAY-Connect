@@ -194,5 +194,21 @@
     "award": null,
     "thumbnail": "games/thumbs/calvin-gatekeeper.jpg",
     "photo": "games/photos/calvin-gatekeeper.jpg"
+  },
+  {
+    "slug": "lilian-calendar-pop",
+    "title": "Calendar Pop",
+    "authors": [
+      "Lilian Mutua"
+    ],
+    "llm": "Claude",
+    "file": "games/lilian-calendar-pop.html",
+    "blurb": "Pop meetings before your Boss says YES to them",
+    "emoji": "⚽🏌️‍♂️",
+    "added": "2026-12-07",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/lilian-calendar-pop.jpg",
+    "photo": "games/photos/lilian-calendar-pop.jpg"
   }
 ]
