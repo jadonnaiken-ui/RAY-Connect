@@ -210,5 +210,21 @@
     "award": null,
     "thumbnail": "games/thumbs/lilian-calendar-pop.jpg",
     "photo": "games/photos/lilian-calendar-pop.jpg"
+  },
+  {
+    "slug": "zoeui-slay-or-sablay-fail",
+    "title": "Slay or Sablay (Fail)",
+    "authors": [
+      "Zoeui Manangan"
+    ],
+    "llm": "Claude",
+    "file": "games/zoeui-slay-or-sablay-fail.html",
+    "blurb": "Larong Pinoy (Filipino games) meets RAY life. Tsinelas (flip-flops) vs. a 999+ inbox. One button.",
+    "emoji": "🩴",
+    "added": "2026-12-07",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/zoeui-slay-or-sablay-fail.jpg",
+    "photo": "games/photos/zoeui-slay-or-sablay-fail.jpg"
   }
 ]
