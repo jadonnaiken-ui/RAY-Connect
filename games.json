@@ -258,5 +258,21 @@
     "version": 1,
     "award": null,
     "photo": "games/photos/lilian-calendar-tetris.jpg"
+  },
+  {
+    "slug": "angelique-remote-the-escape",
+    "title": "REMOTE: THE ESCAPE",
+    "authors": [
+      "Angelique Brazier"
+    ],
+    "llm": "Claude",
+    "file": "games/angelique-remote-the-escape.html",
+    "blurb": "Your laptop ate you. Outrun a rogue robot vacuum, survive the meeting from hell and slam the giant E",
+    "emoji": "💻",
+    "added": "2026-12-08",
+    "version": 1,
+    "award": null,
+    "thumbnail": "games/thumbs/angelique-remote-the-escape.jpg",
+    "photo": "games/photos/angelique-remote-the-escape.jpg"
   }
 ]
