@@ -243,5 +243,20 @@
     "award": null,
     "thumbnail": "games/thumbs/kibira-ray-assemble.jpg",
     "photo": "games/photos/kibira-ray-assemble.jpg"
+  },
+  {
+    "slug": "lilian-calendar-tetris",
+    "title": "Calendar Tetris",
+    "authors": [
+      "Lilian Chukwuemeka"
+    ],
+    "llm": "Claude",
+    "file": "games/lilian-calendar-tetris.html",
+    "blurb": "Fit 2-hour \"quick syncs,\" missing $14 Uber receipts, and timezone disasters onto the CEO's calendar.",
+    "emoji": "🎮",
+    "added": "2026-12-08",
+    "version": 1,
+    "award": null,
+    "photo": "games/photos/lilian-calendar-tetris.jpg"
   }
 ]

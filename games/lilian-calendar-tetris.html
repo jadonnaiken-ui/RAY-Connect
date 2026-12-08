@@ -1,0 +1,2419 @@
+<!doctype html>
+<html lang="en"><head>
+  <script type="module" src="/@vite/client"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Calendar Tetris: Executive Edition</title>
+  <meta name="description" content="A lively Calendar Tetris remake for executive assistants: schedule absurd meetings, handle live CEO pings, and clear 15 rows to survive Q4.">
+  <meta property="og:title" content="Calendar Tetris: Executive Edition">
+  <meta property="og:description" content="A lively Calendar Tetris remake for executive assistants: schedule absurd meetings, handle live CEO pings, and clear 15 rows to survive Q4.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --cream: #FAF6EF;
+      --cream-deep: #F2ECE1;
+      --white: #FFFFFF;
+      --grey-soft: #E5E2DC;
+      --grey-mid: #8C949E;
+      --grey-muted: #5C6570;
+      --ink: #1B2430;
+      --teal: #0F8B8D;
+      --teal-dark: #0A6B6D;
+      --teal-soft: #E3F4F4;
+      --gold: #F4B942;
+      --gold-soft: #FEF4DC;
+      --coral: #F27D72;
+      --coral-dark: #D95B50;
+      --coral-soft: #FDECEB;
+      --burgundy-base: #5E172E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--burgundy-base);
+      background-image: linear-gradient(155deg, #541427 0%, #6D1D39 52%, #822549 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      gap: 8px;
+    }
+
+    /* Sleek Modern Header */
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 16px;
+      background: var(--white);
+      border: 1px solid var(--grey-soft);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(27, 36, 48, 0.04);
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--grey-muted);
+    }
+
+    .metric-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .goal-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .goal-bar-track {
+      width: 78px;
+      height: 8px;
+      background: var(--grey-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--grey-soft);
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--cream);
+      border-color: #d2cec7;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2.5px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: var(--white);
+      border-color: var(--teal);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 11px 24px;
+      min-height: 44px;
+      box-shadow: 0 4px 12px rgba(15, 139, 141, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .btn-coral {
+      width: 100%;
+      background: var(--coral);
+      color: var(--white);
+      border-color: var(--coral);
+      font-weight: 600;
+      min-height: 40px;
+    }
+
+    .btn-coral:hover:not(:disabled) {
+      background: var(--coral-dark);
+      border-color: var(--coral-dark);
+    }
+
+    .btn-coral:disabled,
+    .btn-gold:disabled {
+      background: var(--cream-deep);
+      color: var(--grey-mid);
+      border-color: var(--grey-soft);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: var(--gold);
+      color: var(--ink);
+      border-color: var(--gold);
+      font-weight: 700;
+      min-height: 40px;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #eab034;
+      border-color: #eab034;
+    }
+
+    /* How-to-Play Strip */
+    .howto-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 4px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: rgba(250, 246, 239, 0.88);
+      flex-shrink: 0;
+    }
+
+    .howto-text {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .howto-text strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .best-score {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #FCE08B;
+      white-space: nowrap;
+    }
+
+    /* Main Arena */
+    .arena {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .side-col {
+      width: 262px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-card {
+      background: var(--white);
+      border: 1px solid rgba(27, 36, 48, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(27, 36, 48, 0.12);
+    }
+
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--grey-muted);
+      margin: 0 0 8px;
+    }
+
+    /* Distinct Fitting Segment Colors */
+    .seg-ceo {
+      background: #DDF1F1;
+      border-color: rgba(15, 139, 141, 0.32);
+    }
+
+    .seg-powers {
+      background: #FCE4E1;
+      border-color: rgba(242, 125, 114, 0.45);
+    }
+
+    .seg-powers .panel-title {
+      color: #8E372F;
+    }
+
+    .seg-powers .meter-track {
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .seg-powers .btn-coral:disabled,
+    .seg-powers .btn-gold:disabled {
+      background: rgba(255, 255, 255, 0.65);
+      color: #7D5C58;
+      border-color: rgba(27, 36, 48, 0.14);
+    }
+
+    .seg-active-meeting {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--white);
+    }
+
+    .seg-active-meeting .panel-title {
+      color: var(--gold);
+    }
+
+    .seg-active-meeting .active-meeting-name {
+      color: var(--white);
+    }
+
+    .seg-active-meeting .active-meeting-sub {
+      color: #D2D8E0;
+    }
+
+    .seg-hold {
+      background: var(--cream);
+      border-color: rgba(27, 36, 48, 0.14);
+    }
+
+    .seg-next {
+      background: #E7E5E0;
+      border-color: rgba(27, 36, 48, 0.14);
+    }
+
+    .seg-next .panel-title {
+      color: #464E58;
+    }
+
+    .seg-keys {
+      background: var(--white);
+    }
+
+    /* Interactive CEO Card */
+    .ceo-interactive-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 6px;
+      margin: -6px -6px 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background-color 140ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ceo-interactive-btn:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .ceo-interactive-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ceo-canvas {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 1px solid rgba(15, 139, 141, 0.3);
+      flex-shrink: 0;
+    }
+
+    .ceo-meta-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .ceo-meta-hint {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      margin-top: 2px;
+    }
+
+    .ceo-quote {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.38;
+      font-weight: 500;
+      color: var(--ink);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Interactive Slack Ping Card */
+    .ping-card {
+      background: #FDE59B;
+      border: 1px solid rgba(217, 152, 28, 0.65);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: 0 4px 14px rgba(27, 36, 48, 0.12);
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+    }
+
+    .ping-card .panel-title {
+      color: #7A540C;
+    }
+
+    .ping-card.idle {
+      background: #FEF3D1;
+      border-color: rgba(244, 185, 66, 0.55);
+    }
+
+    .ping-msg {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .ping-action-btn {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: transform 120ms ease, background-color 120ms ease;
+    }
+
+    .ping-action-btn:hover:not(:disabled) {
+      background: var(--gold);
+    }
+
+    .ping-action-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Mini Canvases & Charge Meters */
+    .mini-canvas {
+      display: block;
+      width: 100%;
+      height: 70px;
+      background: var(--white);
+      border: 1px solid rgba(27, 36, 48, 0.08);
+      border-radius: 10px;
+    }
+
+    .charge-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      background: var(--grey-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill-coral {
+      height: 100%;
+      width: 0%;
+      background: var(--coral);
+      border-radius: 999px;
+      transition: width 180ms ease-out;
+    }
+
+    .meter-fill-gold {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      border-radius: 999px;
+      transition: width 180ms ease-out;
+    }
+
+    /* Active Meeting Card */
+    .active-meeting-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      min-height: 24px;
+    }
+
+    .active-meeting-sub {
+      margin-top: 3px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: var(--grey-muted);
+    }
+
+    .shortcuts-hint {
+      font-size: 0.76rem;
+      color: var(--grey-muted);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    /* Center Calendar Board */
+    .board-stage {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-frame {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--grey-soft);
+      border-radius: 18px;
+      padding: 8px 10px 10px;
+      box-shadow: 0 12px 30px rgba(27, 36, 48, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .board-frame.zen-active {
+      box-shadow: 0 0 0 3px var(--teal), 0 12px 32px rgba(15, 139, 141, 0.18);
+    }
+
+    .board-weekdays {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--grey-muted);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--grey-soft);
+    }
+
+    #boardCanvas {
+      display: block;
+      background: var(--white);
+      border-radius: 10px;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Mobile Compact Row & Touch Controls */
+    .mobile-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .mobile-ping-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--white);
+      border: 1px solid var(--grey-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .mobile-ping-btn.has-ping {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .mobile-next-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--grey-soft);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--grey-muted);
+      flex-shrink: 0;
+    }
+
+    .touch-controls {
+      display: none;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .touch-btn {
+      appearance: none;
+      border: 1px solid var(--grey-soft);
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0 2px;
+      min-height: 46px;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 6px rgba(27, 36, 48, 0.06);
+      transition: transform 100ms ease, background-color 120ms ease;
+    }
+
+    .touch-btn:active:not(:disabled) {
+      transform: scale(0.95);
+      background: var(--cream);
+    }
+
+    .touch-btn.teal-btn {
+      background: var(--teal);
+      color: var(--white);
+      border-color: var(--teal);
+    }
+
+    .touch-btn.coral-btn {
+      background: var(--coral);
+      color: var(--white);
+      border-color: var(--coral);
+    }
+
+    .touch-btn.gold-btn {
+      background: var(--gold);
+      color: var(--ink);
+      border-color: var(--gold);
+    }
+
+    .touch-btn:disabled {
+      background: var(--cream-deep);
+      color: var(--grey-mid);
+      border-color: var(--grey-soft);
+      box-shadow: none;
+    }
+
+    /* Modal Overlay */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(27, 36, 48, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay-backdrop.hidden {
+      display: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--white);
+      border: 1px solid var(--grey-soft);
+      border-radius: 20px;
+      padding: 26px 24px 24px;
+      box-shadow: 0 20px 44px rgba(27, 36, 48, 0.16);
+      text-align: center;
+    }
+
+    .overlay-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .overlay-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3.6vw, 2.05rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .overlay-desc {
+      margin: 0 0 18px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--grey-muted);
+      font-weight: 500;
+    }
+
+    .overlay-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px 10px;
+      background: var(--cream);
+      border-radius: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--grey-muted);
+    }
+
+    .stat-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .overlay-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 880px) {
+      .side-col {
+        display: none;
+      }
+
+      .mobile-strip {
+        display: flex;
+      }
+
+      .touch-controls {
+        display: grid;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .touch-controls {
+        display: grid;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 6px 8px 8px;
+        gap: 6px;
+      }
+
+      .hud-header {
+        padding: 7px 11px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .brand-title {
+        font-size: 0.92rem;
+      }
+
+      .hud-metrics {
+        gap: 12px;
+      }
+
+      .goal-bar-track {
+        width: 52px;
+      }
+
+      .howto-strip {
+        font-size: 0.74rem;
+      }
+
+      .best-score {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .goal-bar-fill, .meter-fill-coral, .meter-fill-gold, .touch-btn, .board-frame {
+        transition: none;
+      }
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.0.4/dist/html2canvas-pro.min.js" integrity="sha384-o5pmYZiuPzDOMe4kzsNTJgIO+GR+a8k+9HFsHv+7q8aIhwuzT0fp0/T/L32ogwFE" crossorigin="anonymous"></script><style>.aistudio-hover-highlight { box-shadow: inset 0 0 0 0.5px white, inset 0 0 0 1.5px rgba(128,128,128,0.6) !important; }.aistudio-active-highlight { outline: 2px solid #87a9ff !important; outline-offset: -2px !important; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), inset 0 0 0 0.5px rgba(0,0,0,0.3) !important; }.aistudio-generating-blur { filter: blur(5px) grayscale(100%) brightness(28%) !important; transition: filter 0.3s ease; }#aistudio-focus-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: #87a9ff; border-radius: 12px; z-index: 10000; padding: 8px; color: #32302c; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }#aistudio-hover-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: rgba(128,128,128,0.6); border-radius: 12px; z-index: 10000; padding: 8px; color: white; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }.aistudio-img-icon { display: none; vertical-align: middle; pointer-events: auto; cursor: pointer; }.aistudio-img-icon.visible { display: inline-flex; }#aistudio-focus-mode-tag .aistudio-img-icon { position: relative; width: 26px; height: 26px; background: #32302c; border-radius: 6px; margin: -4px -4px -4px 0; }#aistudio-focus-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-hover-mode-tag .aistudio-img-icon { position: relative; width: 18px; height: 18px; margin-left: 4px; }#aistudio-hover-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-focus-mode-tag .aistudio-img-icon:hover, #aistudio-hover-mode-tag .aistudio-img-icon:hover { background: #424242 !important; }#aistudio-focus-mode-tag .aistudio-img-icon:active, #aistudio-hover-mode-tag .aistudio-img-icon:active { background: #393f51 !important; }</style></head>
+<body>
+  <div class="app-shell">
+    <header class="hud-header">
+      <div class="brand-block">
+        <!-- Modern Minimal Calendar Crest -->
+        <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="10" width="52" height="48" rx="12" fill="#FAF6EF" stroke="#1B2430" stroke-width="3.5"></rect>
+          <path d="M6 20 C6 14, 10 10, 16 10 L48 10 C54 10, 58 14, 58 20 L58 25 L6 25 Z" fill="#0F8B8D"></path>
+          <rect x="18" y="5" width="5" height="10" rx="2.5" fill="#1B2430"></rect>
+          <rect x="41" y="5" width="5" height="10" rx="2.5" fill="#1B2430"></rect>
+          <rect x="14" y="32" width="16" height="8" rx="3" fill="#F4B942"></rect>
+          <rect x="34" y="32" width="16" height="8" rx="3" fill="#F27D72"></rect>
+          <rect x="14" y="44" width="26" height="8" rx="3" fill="#0F8B8D"></rect>
+        </svg>
+        <span class="brand-title">Calendar Tetris: Exec Edition</span>
+      </div>
+
+      <div class="hud-metrics" aria-live="polite">
+        <div class="metric">
+          <span class="metric-label">Score</span>
+          <span class="metric-val" id="hudScore">0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Goal</span>
+          <div class="goal-progress-wrap">
+            <div class="goal-bar-track" aria-hidden="true">
+              <div class="goal-bar-fill" id="goalBarFill"></div>
+            </div>
+            <span class="metric-val" id="hudLines">0 / 15</span>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Pace</span>
+          <span class="metric-val" id="hudLevel">1</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn" id="downloadBtn" title="Download standalone HTML file">Download</button>
+        <button type="button" class="btn" id="muteBtn" aria-pressed="false">Sound: On</button>
+        <button type="button" class="btn" id="restartTopBtn">Restart</button>
+      </div>
+    </header>
+
+    <div class="howto-strip">
+      <p class="howto-text">
+        <strong>How to play:</strong> Move, rotate, and drop incoming meeting blocks using arrow keys, board clicks/swipes, or touch buttons to clear 15 calendar rows before the CEO's schedule overflows—while tapping live CEO pings, Bribes, Coffee Zen, and Decline stamps!
+      </p>
+      <span class="best-score" id="bestScoreText">Session Best: 0</span>
+    </div>
+
+    <!-- Mobile Compact Bar -->
+    <div class="mobile-strip">
+      <button type="button" class="mobile-ping-btn" id="mobilePingBtn">
+        Tap CEO for Matcha Bribe (+50)
+      </button>
+      <div class="mobile-next-box">
+        <span>NEXT</span>
+        <canvas id="mobileNextCanvas" width="44" height="30"></canvas>
+      </div>
+    </div>
+
+    <main class="arena">
+      <!-- Left Desktop Column -->
+      <aside class="side-col">
+        <section class="panel-card seg-ceo">
+          <button type="button" class="ceo-interactive-btn" id="ceoBribeBtn" title="Click to hand Chadwick an iced matcha">
+            <canvas class="ceo-canvas" id="ceoCanvas" width="108" height="108" aria-label="CEO Chadwick interactive cam"></canvas>
+            <div>
+              <div class="ceo-meta-name">Chadwick IV</div>
+              <div class="ceo-meta-hint">Tap to Bribe w/ Matcha</div>
+            </div>
+          </button>
+          <div class="ceo-quote" id="ceoQuote">"I need a 5-min sync that lasts 2 hours."</div>
+        </section>
+
+        <section class="ping-card idle" id="pingCard">
+          <h2 class="panel-title">Live Slack Ping</h2>
+          <div class="ping-msg" id="pingMsg">Inbox quiet for now. Stay alert!</div>
+          <button type="button" class="ping-action-btn" id="pingActionBtn" disabled="">Waiting for chaos...</button>
+        </section>
+
+        <section class="panel-card seg-powers">
+          <h2 class="panel-title">Executive Powers</h2>
+          <div class="charge-row">
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill-coral" id="chargeFillCoral"></div>
+            </div>
+            <button type="button" class="btn btn-coral" id="declineBtn" disabled="">Decline Top Row (0/4)</button>
+
+            <div class="meter-track" aria-hidden="true" style="margin-top: 4px;">
+              <div class="meter-fill-gold" id="chargeFillGold"></div>
+            </div>
+            <button type="button" class="btn btn-gold" id="zenBtn" disabled="">Coffee Zen Slow-Mo (0/2)</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Calendar Board -->
+      <section class="board-stage" id="boardStage">
+        <div class="board-frame" id="boardFrame">
+          <div class="board-weekdays" aria-hidden="true">
+            <span>MON</span>
+            <span>TUE</span>
+            <span>WED</span>
+            <span>THU</span>
+            <span>FRI</span>
+          </div>
+          <canvas id="boardCanvas" aria-label="Calendar Tetris schedule grid"></canvas>
+        </div>
+      </section>
+
+      <!-- Right Desktop Column -->
+      <aside class="side-col">
+        <section class="panel-card seg-active-meeting">
+          <h2 class="panel-title">Currently Scheduling</h2>
+          <div class="active-meeting-name" id="activeMeetingName">Quick 5-Min Sync</div>
+          <div class="active-meeting-sub" id="activeMeetingSub">Organizer: CEO</div>
+        </section>
+
+        <section class="panel-card seg-hold">
+          <h2 class="panel-title">Pencil In (Hold · C)</h2>
+          <canvas class="mini-canvas" id="holdCanvas" width="210" height="70"></canvas>
+          <button type="button" class="btn" id="holdBtn" style="width: 100%; margin-top: 8px;">Swap Held Meeting</button>
+        </section>
+
+        <section class="panel-card seg-next">
+          <h2 class="panel-title">Incoming Requests</h2>
+          <canvas class="mini-canvas" id="nextCanvas" width="210" height="118" style="height: 118px;"></canvas>
+        </section>
+
+        <section class="panel-card seg-keys">
+          <div class="shortcuts-hint">
+            ←/→ or Drag: Slide · ↑ or Tap: Rotate<br>
+            Space or Swipe ↓: Stamp · C Hold · X Decline · Z Zen
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Touch / Mobile Action Bar -->
+    <div class="touch-controls" id="touchControls">
+      <button type="button" class="touch-btn" id="btnLeft" aria-label="Move Left">◀</button>
+      <button type="button" class="touch-btn" id="btnRotate" aria-label="Rotate">↻</button>
+      <button type="button" class="touch-btn" id="btnRight" aria-label="Move Right">▶</button>
+      <button type="button" class="touch-btn teal-btn" id="btnDrop" aria-label="Hard Drop">Drop</button>
+      <button type="button" class="touch-btn" id="btnHoldMob" aria-label="Hold Meeting">Hold</button>
+      <button type="button" class="touch-btn gold-btn" id="btnZenMob" disabled="" aria-label="Coffee Zen">Zen</button>
+      <button type="button" class="touch-btn coral-btn" id="btnDeclineMob" disabled="" aria-label="Decline Top Row">Nuke</button>
+    </div>
+  </div>
+
+  <!-- Start / Win / Game Over Dialog -->
+  <div class="overlay-backdrop" id="overlayBackdrop" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+    <div class="overlay-card">
+      <div class="overlay-kicker" id="overlayKicker">Q4 Executive Emergency</div>
+      <h1 class="overlay-title" id="overlayTitle">Calendar Tetris: Exec Edition</h1>
+      <p class="overlay-desc" id="overlayDesc">
+        The CEO just discovered Reply-All and invited 14 consultants to a "Quick 5-Min Sync." Clear 15 calendar rows while juggling live Slack pings and iced matcha bribes!
+      </p>
+
+      <div class="overlay-stats" id="overlayStats" style="display: none;">
+        <div>
+          <div class="stat-label">Final Score</div>
+          <div class="stat-val" id="finalScore">0</div>
+        </div>
+        <div>
+          <div class="stat-label">Rows Cleared</div>
+          <div class="stat-val" id="finalLines">0</div>
+        </div>
+        <div>
+          <div class="stat-label">Pings Handled</div>
+          <div class="stat-val" id="finalPings">0</div>
+        </div>
+      </div>
+
+      <div class="overlay-actions">
+        <button type="button" class="btn btn-primary" id="startBtn">Open Calendar &amp; Start</button>
+        <button type="button" class="btn" id="endlessBtn" style="display: none;">Endless Overtime</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+      var COLS = 10;
+      var ROWS = 20;
+      var WIN_LINES = 15;
+      var DECLINE_COST = 4;
+      var ZEN_COST = 2;
+
+      // Curated Palette Tetrominoes (Ocean Teal, Sunshine Gold, Soft Coral, Ink, Soft Cream/Grey accents)
+      var PIECES = [
+        {
+          id: "I",
+          color: "#0F8B8D",
+          light: "#34B3B5",
+          text: "#FFFFFF",
+          title: "3-Hour Synergy Offsite",
+          sub: "Could've been a 2-line Slack",
+          short: "OFFSITE",
+          matrix: [
+            [0, 0, 0, 0],
+            [1, 1, 1, 1],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+          ]
+        },
+        {
+          id: "O",
+          color: "#F4B942",
+          light: "#FAD47C",
+          text: "#1B2430",
+          title: "CEO's 'Quick 5-Min Sync'",
+          sub: "Guaranteed to run 95 minutes",
+          short: "5M SYNC",
+          matrix: [
+            [1, 1],
+            [1, 1]
+          ]
+        },
+        {
+          id: "T",
+          color: "#2C3E50",
+          light: "#4D6278",
+          text: "#FFFFFF",
+          title: "Urgent Board Deck Edits",
+          sub: "Font changed at 11:58 PM",
+          short: "BOARD",
+          matrix: [
+            [0, 1, 0],
+            [1, 1, 1],
+            [0, 0, 0]
+          ]
+        },
+        {
+          id: "L",
+          color: "#F27D72",
+          light: "#F8A69E",
+          text: "#1B2430",
+          title: "Missing $14 Uber Receipt",
+          sub: "Finance is holding hostage",
+          short: "RECEIPT",
+          matrix: [
+            [0, 0, 1],
+            [1, 1, 1],
+            [0, 0, 0]
+          ]
+        },
+        {
+          id: "J",
+          color: "#1B6B73",
+          light: "#37939C",
+          text: "#FFFFFF",
+          title: "Rebook Flight (Again)",
+          sub: "He wanted window, NOT aisle",
+          short: "FLIGHT",
+          matrix: [
+            [1, 0, 0],
+            [1, 1, 1],
+            [0, 0, 0]
+          ]
+        },
+        {
+          id: "S",
+          color: "#D9A036",
+          light: "#F0C36D",
+          text: "#1B2430",
+          title: "Tokyo / NYC / Paris Call",
+          sub: "Forgot Daylight Savings again",
+          short: "TIMEZONE",
+          matrix: [
+            [0, 1, 1],
+            [1, 1, 0],
+            [0, 0, 0]
+          ]
+        },
+        {
+          id: "Z",
+          color: "#D95B50",
+          light: "#EE867C",
+          text: "#FFFFFF",
+          title: "Mystery 'Catch Up'",
+          sub: "No agenda. Sweaty palms.",
+          short: "CATCHUP",
+          matrix: [
+            [1, 1, 0],
+            [0, 1, 1],
+            [0, 0, 0]
+          ]
+        }
+      ];
+
+      var CEO_QUOTES_DROP = [
+        "Move my 2pm to yesterday!",
+        "Print this 400-page PDF?",
+        "Did I invite the dog groomer?",
+        "Put me in Zurich at 3pm!",
+        "My oat milk is 2 degrees off.",
+        "I accidentally hit Reply-All!",
+        "Table for 18 tonight, please!",
+        "What time is 4pm in vibes?"
+      ];
+
+      var CEO_QUOTES_CLEAR = [
+        "Inbox Zero?! Take a $10 coffee card!",
+        "Pure scheduling wizardry!",
+        "Wait—you fixed Tuesday?!",
+        "Tell Legal I'm a visionary!",
+        "Approve that expense report!"
+      ];
+
+      var CEO_QUOTES_PANIC = [
+        "MY CALENDAR IS BLEEDING!",
+        "AM I DOUBLE-BOOKED WITH MYSELF?!",
+        "FOUR DENTAL CLEANINGS?!",
+        "DO NOT LET HR SEE THIS!"
+      ];
+
+      var SLACK_PINGS = [
+        { msg: "Chadwick: 'Am I free at 3pm in 2019?'", btn: "Reply 'Yes Sir' (+200)", reward: "score", val: 200 },
+        { msg: "Finance: 'Is a $400 lobster an office supply?'", btn: "Mark 'Team Culture' (+250)", reward: "score", val: 250 },
+        { msg: "14 consultants joined the wrong Zoom!", btn: "Send Link & Mute (+1 Decline)", reward: "decline", val: 1 },
+        { msg: "Oat milk cold brew delivery arrived!", btn: "Sip & Focus (+1 Zen)", reward: "zen", val: 1 },
+        { msg: "CEO lost his boarding pass at TSA!", btn: "AirDrop Backup (+220)", reward: "score", val: 220 }
+      ];
+
+      // --- DOM ---
+      var boardStage = document.getElementById("boardStage");
+      var boardFrame = document.getElementById("boardFrame");
+      var boardCanvas = document.getElementById("boardCanvas");
+      var ctx = boardCanvas.getContext("2d");
+
+      if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          var rad = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+
+      var ceoCanvas = document.getElementById("ceoCanvas");
+      var ceoCtx = ceoCanvas.getContext("2d");
+      var holdCanvas = document.getElementById("holdCanvas");
+      var holdCtx = holdCanvas.getContext("2d");
+      var nextCanvas = document.getElementById("nextCanvas");
+      var nextCtx = nextCanvas.getContext("2d");
+      var mobileNextCanvas = document.getElementById("mobileNextCanvas");
+      var mobileNextCtx = mobileNextCanvas.getContext("2d");
+
+      var hudScore = document.getElementById("hudScore");
+      var hudLines = document.getElementById("hudLines");
+      var hudLevel = document.getElementById("hudLevel");
+      var goalBarFill = document.getElementById("goalBarFill");
+      var bestScoreText = document.getElementById("bestScoreText");
+
+      var ceoBribeBtn = document.getElementById("ceoBribeBtn");
+      var ceoQuoteEl = document.getElementById("ceoQuote");
+      var pingCard = document.getElementById("pingCard");
+      var pingMsg = document.getElementById("pingMsg");
+      var pingActionBtn = document.getElementById("pingActionBtn");
+      var mobilePingBtn = document.getElementById("mobilePingBtn");
+
+      var activeMeetingName = document.getElementById("activeMeetingName");
+      var activeMeetingSub = document.getElementById("activeMeetingSub");
+
+      var chargeFillCoral = document.getElementById("chargeFillCoral");
+      var chargeFillGold = document.getElementById("chargeFillGold");
+      var declineBtn = document.getElementById("declineBtn");
+      var zenBtn = document.getElementById("zenBtn");
+      var holdBtn = document.getElementById("holdBtn");
+      var downloadBtn = document.getElementById("downloadBtn");
+      var muteBtn = document.getElementById("muteBtn");
+      var restartTopBtn = document.getElementById("restartTopBtn");
+
+      var btnLeft = document.getElementById("btnLeft");
+      var btnRight = document.getElementById("btnRight");
+      var btnRotate = document.getElementById("btnRotate");
+      var btnDrop = document.getElementById("btnDrop");
+      var btnHoldMob = document.getElementById("btnHoldMob");
+      var btnZenMob = document.getElementById("btnZenMob");
+      var btnDeclineMob = document.getElementById("btnDeclineMob");
+
+      var overlayBackdrop = document.getElementById("overlayBackdrop");
+      var overlayKicker = document.getElementById("overlayKicker");
+      var overlayTitle = document.getElementById("overlayTitle");
+      var overlayDesc = document.getElementById("overlayDesc");
+      var overlayStats = document.getElementById("overlayStats");
+      var finalScoreEl = document.getElementById("finalScore");
+      var finalLinesEl = document.getElementById("finalLines");
+      var finalPingsEl = document.getElementById("finalPings");
+      var startBtn = document.getElementById("startBtn");
+      var endlessBtn = document.getElementById("endlessBtn");
+
+      // --- Web Audio API Synthesizer ---
+      var audioCtx = null;
+      var isMuted = false;
+
+      function ensureAudio() {
+        if (isMuted) return null;
+        if (!audioCtx) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (Ctor) audioCtx = new Ctor();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(f1, f2, dur, type, vol, delay) {
+        var ac = ensureAudio();
+        if (!ac) return;
+        var t = ac.currentTime + (delay || 0);
+        var osc = ac.createOscillator();
+        var gain = ac.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(f1, t);
+        if (f2 !== f1) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
+        }
+        gain.gain.setValueAtTime(vol || 0.11, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function sfxMove() { playTone(360, 410, 0.03, "sine", 0.045, 0); }
+      function sfxRotate() { playTone(490, 660, 0.055, "triangle", 0.075, 0); }
+      function sfxDrop() { playTone(185, 72, 0.11, "triangle", 0.16, 0); }
+      function sfxHold() { playTone(560, 420, 0.075, "sine", 0.08, 0); }
+      function sfxPing() { playTone(660, 880, 0.09, "sine", 0.1, 0); playTone(880, 1046, 0.1, "sine", 0.09, 0.07); }
+      function sfxBribe() { playTone(523, 659, 0.08, "triangle", 0.1, 0); }
+      function sfxZen() { playTone(440, 330, 0.25, "sine", 0.12, 0); playTone(554, 440, 0.28, "sine", 0.1, 0.06); }
+      function sfxClear(count) {
+        var base = 480 + count * 65;
+        for (var i = 0; i < Math.min(4, count + 1); i++) {
+          playTone(base + i * 110, base + i * 135, 0.12, "triangle", 0.13, i * 0.055);
+        }
+      }
+      function sfxDeclineNuke() {
+        playTone(620, 140, 0.2, "sawtooth", 0.12, 0);
+        playTone(880, 1046, 0.14, "triangle", 0.11, 0.06);
+      }
+      function sfxWin() {
+        var notes = [523, 659, 784, 1046];
+        for (var i = 0; i < notes.length; i++) {
+          playTone(notes[i], notes[i] * 1.01, 0.18, "triangle", 0.14, i * 0.1);
+        }
+      }
+      function sfxLose() {
+        playTone(340, 290, 0.2, "sawtooth", 0.11, 0);
+        playTone(290, 230, 0.2, "sawtooth", 0.11, 0.2);
+        playTone(230, 130, 0.4, "sawtooth", 0.13, 0.4);
+      }
+
+      // --- State ---
+      var cellSize = 26;
+      var state = "MENU";
+      var endlessMode = false;
+
+      var grid = [];
+      var bag = [];
+      var current = null;
+      var nextQueue = [];
+      var heldPiece = null;
+      var holdUsedThisTurn = false;
+
+      var score = 0;
+      var sessionBest = 0;
+      var linesCleared = 0;
+      var level = 1;
+      var declineCharge = 0;
+      var zenCharge = 0;
+      var zenTimer = 0;
+      var pingsHandled = 0;
+
+      var dropTimer = 0;
+      var ceoMood = "calm";
+      var ceoMoodTimer = 0;
+      var ceoBounce = 0;
+      var bribeCooldown = 0;
+
+      var activePing = null;
+      var pingCooldown = 6;
+
+      var hoverCol = null;
+      var particles = [];
+      var banners = [];
+      var dropStreak = null;
+      var flashTimer = 0;
+      var animClock = 0;
+
+      function createGrid() {
+        var g = [];
+        for (var r = 0; r < ROWS; r++) {
+          var row = [];
+          for (var c = 0; c < COLS; c++) row.push(null);
+          g.push(row);
+        }
+        return g;
+      }
+
+      function cloneMatrix(m) {
+        return m.map(function (row) { return row.slice(); });
+      }
+
+      function refillBag() {
+        var idx = [0, 1, 2, 3, 4, 5, 6];
+        for (var i = idx.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = idx[i];
+          idx[i] = idx[j];
+          idx[j] = t;
+        }
+        for (var k = 0; k < idx.length; k++) bag.push(PIECES[idx[k]]);
+      }
+
+      function pullFromBag() {
+        if (bag.length === 0) refillBag();
+        return bag.shift();
+      }
+
+      function makeActivePiece(def) {
+        var mat = cloneMatrix(def.matrix);
+        return {
+          def: def,
+          matrix: mat,
+          x: Math.floor((COLS - mat[0].length) / 2),
+          y: 0
+        };
+      }
+
+      function collides(mat, px, py) {
+        for (var r = 0; r < mat.length; r++) {
+          for (var c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            var nx = px + c;
+            var ny = py + r;
+            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+            if (ny >= 0 && grid[ny][nx]) return true;
+          }
+        }
+        return false;
+      }
+
+      function rotateMatrixCW(mat) {
+        var n = mat.length;
+        var res = [];
+        for (var r = 0; r < n; r++) {
+          res.push([]);
+          for (var c = 0; c < n; c++) res[r][c] = mat[n - 1 - c][r];
+        }
+        return res;
+      }
+
+      function setCeoQuote(text, mood) {
+        ceoQuoteEl.textContent = '"' + text + '"';
+        ceoMood = mood || "calm";
+        ceoMoodTimer = 2.2;
+      }
+
+      function addBanner(text, color) {
+        banners.push({
+          text: text,
+          color: color || "#1B2430",
+          y: cellSize * 8,
+          life: 1.15,
+          maxLife: 1.15
+        });
+      }
+
+      function spawnConfetti(xPx, yPx, count, colors) {
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * Math.PI * 2;
+          var spd = 70 + Math.random() * 190;
+          particles.push({
+            x: xPx,
+            y: yPx,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            size: 3 + Math.random() * 4,
+            color: colors[i % colors.length],
+            life: 0.55 + Math.random() * 0.25,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function getHighestOccupiedRow() {
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < COLS; c++) {
+            if (grid[r][c]) return r;
+          }
+        }
+        return ROWS;
+      }
+
+      function randomFrom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // --- Resize ---
+      function resizeBoard() {
+        var rect = boardStage.getBoundingClientRect();
+        var availW = Math.max(180, rect.width - 26);
+        var availH = Math.max(250, rect.height - 46);
+        cellSize = Math.max(13, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+
+        var cssW = cellSize * COLS;
+        var cssH = cellSize * ROWS;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        boardCanvas.style.width = cssW + "px";
+        boardCanvas.style.height = cssH + "px";
+        boardCanvas.width = Math.floor(cssW * dpr);
+        boardCanvas.height = Math.floor(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // --- Interactive Ping & Bribe ---
+      function triggerRandomPing() {
+        if (state !== "PLAYING" || activePing) return;
+        var pick = randomFrom(SLACK_PINGS);
+        activePing = {
+          msg: pick.msg,
+          btn: pick.btn,
+          reward: pick.reward,
+          val: pick.val,
+          timer: 7.5
+        };
+        pingCard.classList.remove("idle");
+        pingMsg.textContent = activePing.msg;
+        pingActionBtn.textContent = activePing.btn;
+        pingActionBtn.disabled = false;
+
+        mobilePingBtn.textContent = "Ping: " + activePing.btn;
+        mobilePingBtn.classList.add("has-ping");
+        sfxPing();
+      }
+
+      function clearActivePing() {
+        activePing = null;
+        pingCard.classList.add("idle");
+        pingMsg.textContent = "Inbox calm. Stay sharp!";
+        pingActionBtn.textContent = "Waiting for CEO chaos...";
+        pingActionBtn.disabled = true;
+
+        mobilePingBtn.textContent = "Tap CEO for Matcha Bribe (+50)";
+        mobilePingBtn.classList.remove("has-ping");
+      }
+
+      function handlePingAction() {
+        if (state !== "PLAYING") return;
+        ensureAudio();
+        if (!activePing) {
+          handleCeoBribe();
+          return;
+        }
+        pingsHandled += 1;
+        if (activePing.reward === "score") {
+          score += activePing.val;
+          addBanner("PING CLEARED +" + activePing.val, "#0F8B8D");
+        } else if (activePing.reward === "decline") {
+          declineCharge = Math.min(DECLINE_COST, declineCharge + 1);
+          score += 120;
+          addBanner("+1 DECLINE CHARGE!", "#F27D72");
+        } else if (activePing.reward === "zen") {
+          zenCharge = Math.min(ZEN_COST, zenCharge + 1);
+          score += 120;
+          addBanner("+1 COFFEE ZEN!", "#D9A036");
+        }
+        sfxClear(2);
+        ceoBounce = 1;
+        setCeoQuote("Incredible turnaround! Gold star!", "thrilled");
+        clearActivePing();
+        pingCooldown = 8 + Math.random() * 6;
+        updateHUD();
+      }
+
+      function handleCeoBribe() {
+        if (state !== "PLAYING") return;
+        ensureAudio();
+        ceoBounce = 1;
+        if (bribeCooldown > 0) {
+          sfxMove();
+          setCeoQuote("Easy on the matcha! I can hear colors!", "panic");
+          return;
+        }
+        bribeCooldown = 3.5;
+        score += 50;
+        pingsHandled += 1;
+        sfxBribe();
+        setCeoQuote("Mmm... iced oat matcha. Carry on.", "thrilled");
+        addBanner("MATCHA BRIBE +50", "#0F8B8D");
+        updateHUD();
+      }
+
+      // --- Gameplay Actions ---
+      function spawnNextPiece() {
+        while (nextQueue.length < 2) nextQueue.push(pullFromBag());
+        var def = nextQueue.shift();
+        nextQueue.push(pullFromBag());
+
+        current = makeActivePiece(def);
+        holdUsedThisTurn = false;
+        activeMeetingName.textContent = def.title;
+        activeMeetingSub.textContent = def.sub;
+
+        if (collides(current.matrix, current.x, current.y)) {
+          triggerGameOver();
+        }
+        drawMiniPreviews();
+      }
+
+      function movePiece(dx) {
+        if (state !== "PLAYING" || !current) return false;
+        if (!collides(current.matrix, current.x + dx, current.y)) {
+          current.x += dx;
+          sfxMove();
+          return true;
+        }
+        return false;
+      }
+
+      function rotatePiece() {
+        if (state !== "PLAYING" || !current) return;
+        var rotated = rotateMatrixCW(current.matrix);
+        var kicks = [0, -1, 1, -2, 2];
+        for (var i = 0; i < kicks.length; i++) {
+          if (!collides(rotated, current.x + kicks[i], current.y)) {
+            current.matrix = rotated;
+            current.x += kicks[i];
+            sfxRotate();
+            return;
+          }
+        }
+      }
+
+      function softDrop() {
+        if (state !== "PLAYING" || !current) return;
+        if (!collides(current.matrix, current.x, current.y + 1)) {
+          current.y += 1;
+          score += zenTimer > 0 ? 3 : 1;
+          dropTimer = 0;
+          updateHUD();
+        } else {
+          lockPiece();
+        }
+      }
+
+      function hardDrop() {
+        if (state !== "PLAYING" || !current) return;
+        var startY = current.y;
+        var dist = 0;
+        while (!collides(current.matrix, current.x, current.y + 1)) {
+          current.y += 1;
+          dist += 1;
+        }
+        score += dist * (zenTimer > 0 ? 4 : 2);
+        dropStreak = {
+          x: current.x,
+          w: current.matrix[0].length,
+          y1: startY,
+          y2: current.y + current.matrix.length * 0.5,
+          color: current.def.light,
+          life: 0.22
+        };
+        boardFrame.style.transform = "translateY(3px)";
+        setTimeout(function () { boardFrame.style.transform = ""; }, 110);
+
+        sfxDrop();
+        lockPiece();
+      }
+
+      function holdCurrentPiece() {
+        if (state !== "PLAYING" || !current || holdUsedThisTurn) return;
+        holdUsedThisTurn = true;
+        sfxHold();
+        var prevDef = current.def;
+        if (!heldPiece) {
+          heldPiece = prevDef;
+          spawnNextPiece();
+        } else {
+          var swapDef = heldPiece;
+          heldPiece = prevDef;
+          current = makeActivePiece(swapDef);
+          activeMeetingName.textContent = swapDef.title;
+          activeMeetingSub.textContent = swapDef.sub;
+        }
+        addBanner("PENCILED IN", "#0F8B8D");
+        drawMiniPreviews();
+      }
+
+      function lockPiece() {
+        var mat = current.matrix;
+        for (var r = 0; r < mat.length; r++) {
+          for (var c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            var gx = current.x + c;
+            var gy = current.y + r;
+            if (gy >= 0 && gy < ROWS && gx >= 0 && gx < COLS) {
+              grid[gy][gx] = {
+                color: current.def.color,
+                light: current.def.light,
+                text: current.def.text
+              };
+            }
+          }
+        }
+
+        var fullRows = [];
+        for (var row = 0; row < ROWS; row++) {
+          var full = true;
+          for (var col = 0; col < COLS; col++) {
+            if (!grid[row][col]) {
+              full = false;
+              break;
+            }
+          }
+          if (full) fullRows.push(row);
+        }
+
+        if (fullRows.length > 0) {
+          clearRows(fullRows);
+        } else {
+          if (getHighestOccupiedRow() <= 5) {
+            setCeoQuote(randomFrom(CEO_QUOTES_PANIC), "panic");
+          } else if (Math.random() < 0.35) {
+            setCeoQuote(randomFrom(CEO_QUOTES_DROP), "calm");
+          }
+        }
+
+        if (state === "PLAYING") {
+          spawnNextPiece();
+          updateHUD();
+        }
+      }
+
+      function clearRows(rowIndices) {
+        var count = rowIndices.length;
+        var rowSet = {};
+        for (var i = 0; i < rowIndices.length; i++) {
+          rowSet[rowIndices[i]] = true;
+          spawnConfetti(
+            COLS * cellSize * 0.5,
+            rowIndices[i] * cellSize + cellSize * 0.5,
+            16,
+            ["#0F8B8D", "#F4B942", "#F27D72", "#FFFFFF"]
+          );
+        }
+
+        var kept = [];
+        for (var r = 0; r < ROWS; r++) {
+          if (!rowSet[r]) kept.push(grid[r]);
+        }
+        while (kept.length < ROWS) {
+          var empty = [];
+          for (var c = 0; c < COLS; c++) empty.push(null);
+          kept.unshift(empty);
+        }
+        grid = kept;
+
+        linesCleared += count;
+        declineCharge = Math.min(DECLINE_COST, declineCharge + count);
+        zenCharge = Math.min(ZEN_COST, zenCharge + count);
+        level = 1 + Math.floor(linesCleared / 4);
+
+        var linePoints = [0, 100, 300, 500, 800][count] || count * 250;
+        score += linePoints * level;
+
+        sfxClear(count);
+        flashTimer = 0.2;
+        ceoBounce = 1;
+
+        var callouts = [
+          "",
+          "DAY CLEARED!",
+          "CONFLICT AVERTED x2",
+          "SYNERGY MIRACLE x3",
+          "INBOX ZERO x4!"
+        ];
+        addBanner(callouts[count] || "CLEARED!", count >= 3 ? "#0F8B8D" : "#1B2430");
+        setCeoQuote(randomFrom(CEO_QUOTES_CLEAR), "thrilled");
+
+        if (!endlessMode && linesCleared >= WIN_LINES) {
+          triggerVictory();
+        }
+      }
+
+      function useDeclineNuke() {
+        if (state !== "PLAYING" || declineCharge < DECLINE_COST) return;
+        var topRow = getHighestOccupiedRow();
+        if (topRow >= ROWS) return;
+
+        spawnConfetti(COLS * cellSize * 0.5, topRow * cellSize + cellSize * 0.5, 22, ["#F27D72", "#F4B942", "#0F8B8D"]);
+        grid.splice(topRow, 1);
+        var empty = [];
+        for (var c = 0; c < COLS; c++) empty.push(null);
+        grid.unshift(empty);
+
+        declineCharge = 0;
+        linesCleared += 1;
+        score += 250 * level;
+
+        sfxDeclineNuke();
+        addBanner("DECLINED: NO AGENDA!", "#D95B50");
+        setCeoQuote("WAIT—YOU CAN JUST DECLINE THOSE?!", "panic");
+        updateHUD();
+
+        if (!endlessMode && linesCleared >= WIN_LINES) {
+          triggerVictory();
+        }
+      }
+
+      function useZenMode() {
+        if (state !== "PLAYING" || zenCharge < ZEN_COST || zenTimer > 0) return;
+        zenCharge = 0;
+        zenTimer = 5.5;
+        boardFrame.classList.add("zen-active");
+        sfxZen();
+        addBanner("COFFEE ZEN: SLOW-MO!", "#0F8B8D");
+        setCeoQuote("Everything feels so calm suddenly...", "thrilled");
+        updateHUD();
+      }
+
+      // --- Start / End ---
+      function resetGame(isEndless) {
+        endlessMode = !!isEndless;
+        grid = createGrid();
+        bag = [];
+        nextQueue = [];
+        heldPiece = null;
+        holdUsedThisTurn = false;
+        score = 0;
+        linesCleared = 0;
+        level = 1;
+        declineCharge = 0;
+        zenCharge = 0;
+        zenTimer = 0;
+        pingsHandled = 0;
+        dropTimer = 0;
+        bribeCooldown = 0;
+        pingCooldown = 5;
+        particles = [];
+        banners = [];
+        dropStreak = null;
+        flashTimer = 0;
+        boardFrame.classList.remove("zen-active");
+
+        clearActivePing();
+        setCeoQuote("I need a 5-min sync that lasts 2 hours.", "calm");
+        state = "PLAYING";
+        overlayBackdrop.classList.add("hidden");
+        spawnNextPiece();
+        updateHUD();
+      }
+
+      function triggerVictory() {
+        state = "WON";
+        boardFrame.classList.remove("zen-active");
+        if (score > sessionBest) {
+          sessionBest = score;
+          bestScoreText.textContent = "Session Best: " + sessionBest.toLocaleString();
+        }
+        sfxWin();
+
+        overlayKicker.textContent = "Q4 Board Week Survived";
+        overlayTitle.textContent = "Golden Headset Unlocked!";
+        overlayDesc.textContent =
+          "You cleared 15 chaotic rows without triple-booking Chadwick across continents! HR grants you one complimentary sunny Friday afternoon.";
+        overlayStats.style.display = "grid";
+        finalScoreEl.textContent = score.toLocaleString();
+        finalLinesEl.textContent = String(linesCleared);
+        finalPingsEl.textContent = String(pingsHandled);
+        startBtn.textContent = "Play Again";
+        endlessBtn.style.display = "inline-block";
+        overlayBackdrop.classList.remove("hidden");
+        updateHUD();
+      }
+
+      function triggerGameOver() {
+        state = "LOST";
+        boardFrame.classList.remove("zen-active");
+        if (score > sessionBest) {
+          sessionBest = score;
+          bestScoreText.textContent = "Session Best: " + sessionBest.toLocaleString();
+        }
+        sfxLose();
+
+        overlayKicker.textContent = "Total Calendar Collapse";
+        overlayTitle.textContent = "CEO Triple-Booked Forever!";
+        overlayDesc.textContent =
+          "The schedule overflowed past Monday morning! Chadwick is now trapped on three simultaneous Zoom calls while his oat milk cools.";
+        overlayStats.style.display = "grid";
+        finalScoreEl.textContent = score.toLocaleString();
+        finalLinesEl.textContent = String(linesCleared);
+        finalPingsEl.textContent = String(pingsHandled);
+        startBtn.textContent = "Restart Schedule";
+        endlessBtn.style.display = "none";
+        overlayBackdrop.classList.remove("hidden");
+        updateHUD();
+      }
+
+      function updateHUD() {
+        hudScore.textContent = score.toLocaleString();
+        hudLines.textContent = endlessMode
+          ? String(linesCleared) + " OT"
+          : linesCleared + " / " + WIN_LINES;
+        hudLevel.textContent = zenTimer > 0 ? "Zen" : String(level);
+
+        var goalPct = endlessMode ? 100 : Math.min(100, Math.round((linesCleared / WIN_LINES) * 100));
+        goalBarFill.style.width = goalPct + "%";
+
+        chargeFillCoral.style.width = Math.round((declineCharge / DECLINE_COST) * 100) + "%";
+        chargeFillGold.style.width = Math.round((zenCharge / ZEN_COST) * 100) + "%";
+
+        var declineReady = declineCharge >= DECLINE_COST && state === "PLAYING";
+        declineBtn.disabled = !declineReady;
+        btnDeclineMob.disabled = !declineReady;
+        declineBtn.textContent = declineReady
+          ? "Decline Top Row Now! (X)"
+          : "Decline Top Row (" + declineCharge + "/" + DECLINE_COST + ")";
+        btnDeclineMob.textContent = declineReady ? "Nuke!" : declineCharge + "/" + DECLINE_COST;
+
+        var zenReady = zenCharge >= ZEN_COST && zenTimer <= 0 && state === "PLAYING";
+        zenBtn.disabled = !zenReady;
+        btnZenMob.disabled = !zenReady;
+        zenBtn.textContent = zenTimer > 0
+          ? "Zen Active (" + Math.ceil(zenTimer) + "s)"
+          : zenReady
+          ? "Activate Coffee Zen! (Z)"
+          : "Coffee Zen (" + zenCharge + "/" + ZEN_COST + ")";
+        btnZenMob.textContent = zenTimer > 0 ? Math.ceil(zenTimer) + "s" : zenReady ? "Zen!" : zenCharge + "/" + ZEN_COST;
+      }
+
+      // --- Rendering ---
+      function drawBlockCell(tCtx, px, py, size, color, light, alpha) {
+        tCtx.save();
+        if (alpha !== undefined) tCtx.globalAlpha = alpha;
+        var pad = 1.5;
+        var r = Math.max(3, Math.floor(size * 0.22));
+        tCtx.fillStyle = color;
+        tCtx.beginPath();
+        tCtx.roundRect(px + pad, py + pad, size - pad * 2, size - pad * 2, r);
+        tCtx.fill();
+
+        // Modern soft top sheen
+        tCtx.fillStyle = light;
+        tCtx.beginPath();
+        tCtx.roundRect(px + pad + 1.5, py + pad + 1.5, size - (pad + 1.5) * 2, Math.max(3, Math.floor(size * 0.24)), r * 0.6);
+        tCtx.fill();
+        tCtx.restore();
+      }
+
+      function drawBoard() {
+        var w = COLS * cellSize;
+        var h = ROWS * cellSize;
+        ctx.clearRect(0, 0, w, h);
+
+        // Clean White & Warm Cream alternating weekday stripes
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        for (var day = 0; day < 5; day++) {
+          if (day % 2 === 1) {
+            ctx.fillStyle = "#FAF6EF";
+            ctx.fillRect(day * 2 * cellSize, 0, cellSize * 2, h);
+          }
+        }
+
+        // Zen calm tint
+        if (zenTimer > 0) {
+          ctx.fillStyle = "rgba(15, 139, 141, 0.06)";
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Subtle danger zone at top 3 rows in soft coral tint
+        ctx.fillStyle = "rgba(242, 125, 114, 0.09)";
+        ctx.fillRect(0, 0, w, cellSize * 3);
+
+        // Hover column guide for desktop mouse interactivity
+        if (state === "PLAYING" && hoverCol !== null && hoverCol >= 0 && hoverCol < COLS) {
+          ctx.fillStyle = "rgba(15, 139, 141, 0.05)";
+          ctx.fillRect(hoverCol * cellSize, 0, cellSize, h);
+        }
+
+        // Crisp soft grey gridlines
+        ctx.strokeStyle = "#ECEAE4";
+        ctx.lineWidth = 1;
+        for (var c = 1; c < COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * cellSize, 0);
+          ctx.lineTo(c * cellSize, h);
+          ctx.stroke();
+        }
+        for (var r = 1; r < ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * cellSize);
+          ctx.lineTo(w, r * cellSize);
+          ctx.stroke();
+        }
+
+        // Drop streak juice
+        if (dropStreak && dropStreak.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = (dropStreak.life / 0.22) * 0.26;
+          ctx.fillStyle = dropStreak.color;
+          ctx.fillRect(
+            dropStreak.x * cellSize,
+            dropStreak.y1 * cellSize,
+            dropStreak.w * cellSize,
+            Math.max(0, (dropStreak.y2 - dropStreak.y1) * cellSize)
+          );
+          ctx.restore();
+        }
+
+        // Locked cells
+        for (var row = 0; row < ROWS; row++) {
+          for (var col = 0; col < COLS; col++) {
+            var cell = grid[row][col];
+            if (cell) {
+              drawBlockCell(ctx, col * cellSize, row * cellSize, cellSize, cell.color, cell.light);
+            }
+          }
+        }
+
+        // Ghost + Active Piece
+        if (state === "PLAYING" && current) {
+          var ghostY = current.y;
+          while (!collides(current.matrix, current.x, ghostY + 1)) ghostY += 1;
+
+          var mat = current.matrix;
+          for (var pr = 0; pr < mat.length; pr++) {
+            for (var pc = 0; pc < mat[pr].length; pc++) {
+              if (!mat[pr][pc]) continue;
+              drawBlockCell(
+                ctx,
+                (current.x + pc) * cellSize,
+                (ghostY + pr) * cellSize,
+                cellSize,
+                current.def.color,
+                current.def.light,
+                0.22
+              );
+              drawBlockCell(
+                ctx,
+                (current.x + pc) * cellSize,
+                (current.y + pr) * cellSize,
+                cellSize,
+                current.def.color,
+                current.def.light,
+                1
+              );
+            }
+          }
+
+          // Floating Pill Label on active meeting block
+          ctx.save();
+          var fontSize = Math.max(9, Math.floor(cellSize * 0.36));
+          ctx.font = "700 " + fontSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          var labelX = (current.x + mat[0].length * 0.5) * cellSize;
+          var labelY = Math.max(11, (current.y + 0.5) * cellSize);
+          var textW = ctx.measureText(current.def.short).width + 10;
+          ctx.fillStyle = "rgba(27, 36, 48, 0.86)";
+          ctx.beginPath();
+          ctx.roundRect(labelX - textW * 0.5, labelY - 8, textW, 16, 6);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(current.def.short, labelX, labelY);
+          ctx.restore();
+        }
+
+        // Flash overlay on row clear
+        if (flashTimer > 0) {
+          ctx.fillStyle = "rgba(244, 185, 66, " + (flashTimer * 1.4).toFixed(2) + ")";
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Confetti Particles
+        for (var p = 0; p < particles.length; p++) {
+          var pt = particles[p];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / pt.maxLife));
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating Callout Banners
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (var b = 0; b < banners.length; b++) {
+          var bn = banners[b];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, bn.life / bn.maxLife));
+          ctx.font = "800 " + Math.max(13, Math.floor(cellSize * 0.6)) + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 5;
+          ctx.strokeText(bn.text, w * 0.5, bn.y);
+          ctx.fillStyle = bn.color;
+          ctx.fillText(bn.text, w * 0.5, bn.y);
+          ctx.restore();
+        }
+      }
+
+      function drawMiniShape(tCtx, def, boxW, boxH, slotY, cellPx) {
+        if (!def) return;
+        var mat = def.matrix;
+        var minC = 4, maxC = -1, minR = 4, maxR = -1;
+        for (var r = 0; r < mat.length; r++) {
+          for (var c = 0; c < mat[r].length; c++) {
+            if (mat[r][c]) {
+              if (c < minC) minC = c;
+              if (c > maxC) maxC = c;
+              if (r < minR) minR = r;
+              if (r > maxR) maxR = r;
+            }
+          }
+        }
+        var shapeW = (maxC - minC + 1) * cellPx;
+        var shapeH = (maxR - minR + 1) * cellPx;
+        var ox = Math.floor((boxW - shapeW) / 2);
+        var oy = Math.floor(slotY + (boxH - shapeH) / 2);
+
+        for (var rr = minR; rr <= maxR; rr++) {
+          for (var cc = minC; cc <= maxC; cc++) {
+            if (mat[rr][cc]) {
+              drawBlockCell(
+                tCtx,
+                ox + (cc - minC) * cellPx,
+                oy + (rr - minR) * cellPx,
+                cellPx,
+                def.color,
+                def.light
+              );
+            }
+          }
+        }
+      }
+
+      function drawMiniPreviews() {
+        holdCtx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
+        if (heldPiece) {
+          drawMiniShape(holdCtx, heldPiece, holdCanvas.width, holdCanvas.height, 0, 17);
+        } else {
+          holdCtx.fillStyle = "#8C949E";
+          holdCtx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          holdCtx.textAlign = "center";
+          holdCtx.textBaseline = "middle";
+          holdCtx.fillText("Empty Slot", holdCanvas.width / 2, holdCanvas.height / 2);
+        }
+
+        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+        if (nextQueue[0]) drawMiniShape(nextCtx, nextQueue[0], nextCanvas.width, 58, 2, 16);
+        if (nextQueue[1]) drawMiniShape(nextCtx, nextQueue[1], nextCanvas.width, 54, 62, 14);
+
+        mobileNextCtx.clearRect(0, 0, mobileNextCanvas.width, mobileNextCanvas.height);
+        if (nextQueue[0]) {
+          drawMiniShape(mobileNextCtx, nextQueue[0], mobileNextCanvas.width, mobileNextCanvas.height, 0, 8);
+        }
+      }
+
+      function drawCeoCam() {
+        var cw = ceoCanvas.width;
+        var ch = ceoCanvas.height;
+        ceoCtx.clearRect(0, 0, cw, ch);
+
+        ceoCtx.fillStyle = ceoMood === "panic" ? "#FDECEB" : ceoMood === "thrilled" ? "#FEF4DC" : "#E3F4F4";
+        ceoCtx.fillRect(0, 0, cw, ch);
+
+        var shakeX = ceoMood === "panic" ? Math.sin(animClock * 36) * 2.2 : 0;
+        var bounceS = 1 + ceoBounce * 0.12;
+        var bobY = Math.sin(animClock * 3.8) * 1.5;
+
+        ceoCtx.save();
+        ceoCtx.translate(cw * 0.5 + shakeX, ch * 0.63 + bobY);
+        ceoCtx.scale(bounceS, 2 - bounceS);
+
+        // Ocean Teal Executive Blazer & Coral Tie
+        ceoCtx.fillStyle = "#0F8B8D";
+        ceoCtx.beginPath();
+        ceoCtx.arc(0, 34, 34, Math.PI, 0);
+        ceoCtx.fill();
+        ceoCtx.fillStyle = "#FFFFFF";
+        ceoCtx.beginPath();
+        ceoCtx.moveTo(-10, 12);
+        ceoCtx.lineTo(10, 12);
+        ceoCtx.lineTo(0, 31);
+        ceoCtx.closePath();
+        ceoCtx.fill();
+        ceoCtx.fillStyle = "#F27D72";
+        ceoCtx.beginPath();
+        ceoCtx.moveTo(-3, 14);
+        ceoCtx.lineTo(3, 14);
+        ceoCtx.lineTo(5, 35);
+        ceoCtx.lineTo(-5, 35);
+        ceoCtx.closePath();
+        ceoCtx.fill();
+
+        // Head
+        ceoCtx.fillStyle = "#FAF6EF";
+        ceoCtx.strokeStyle = "#1B2430";
+        ceoCtx.lineWidth = 2.8;
+        ceoCtx.beginPath();
+        ceoCtx.arc(0, -10, 22, 0, Math.PI * 2);
+        ceoCtx.fill();
+        ceoCtx.stroke();
+
+        // Hair
+        ceoCtx.fillStyle = "#1B2430";
+        ceoCtx.beginPath();
+        ceoCtx.moveTo(-21, -15);
+        ceoCtx.quadraticCurveTo(-8, -39, 21, -22);
+        ceoCtx.quadraticCurveTo(8, -17, -21, -15);
+        ceoCtx.fill();
+
+        // Eyes
+        ceoCtx.fillStyle = "#1B2430";
+        var eyeR = ceoMood === "panic" ? 3.5 : 2.7;
+        ceoCtx.beginPath();
+        ceoCtx.arc(-8, -10, eyeR, 0, Math.PI * 2);
+        ceoCtx.arc(8, -10, eyeR, 0, Math.PI * 2);
+        ceoCtx.fill();
+
+        if (ceoMood === "panic") {
+          ceoCtx.fillStyle = "#0F8B8D";
+          ceoCtx.beginPath();
+          ceoCtx.arc(17, -15, 3.2, 0, Math.PI * 2);
+          ceoCtx.fill();
+        }
+
+        // Mouth
+        ceoCtx.strokeStyle = "#1B2430";
+        ceoCtx.lineWidth = 2.4;
+        ceoCtx.beginPath();
+        if (ceoMood === "panic") {
+          ceoCtx.ellipse(0, 2, 5.5, 6.5, 0, 0, Math.PI * 2);
+        } else if (ceoMood === "thrilled") {
+          ceoCtx.arc(0, -1, 7.5, 0.1 * Math.PI, 0.9 * Math.PI);
+        } else {
+          ceoCtx.moveTo(-6, 2);
+          ceoCtx.lineTo(6, 1);
+        }
+        ceoCtx.stroke();
+
+        ceoCtx.restore();
+      }
+
+      // --- Loop ---
+      var lastTime = performance.now();
+      function frame(now) {
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        animClock += dt;
+
+        if (ceoBounce > 0) ceoBounce = Math.max(0, ceoBounce - dt * 5);
+        if (bribeCooldown > 0) bribeCooldown = Math.max(0, bribeCooldown - dt);
+
+        if (ceoMoodTimer > 0) {
+          ceoMoodTimer -= dt;
+          if (ceoMoodTimer <= 0) ceoMood = getHighestOccupiedRow() <= 5 ? "panic" : "calm";
+        }
+        if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
+        if (dropStreak) {
+          dropStreak.life -= dt;
+          if (dropStreak.life <= 0) dropStreak = null;
+        }
+
+        for (var p = particles.length - 1; p >= 0; p--) {
+          var pt = particles[p];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(p, 1);
+        }
+
+        for (var b = banners.length - 1; b >= 0; b--) {
+          banners[b].y -= 36 * dt;
+          banners[b].life -= dt;
+          if (banners[b].life <= 0) banners.splice(b, 1);
+        }
+
+        if (state === "PLAYING") {
+          if (zenTimer > 0) {
+            zenTimer = Math.max(0, zenTimer - dt);
+            if (zenTimer <= 0) {
+              boardFrame.classList.remove("zen-active");
+              updateHUD();
+            }
+          }
+
+          // Live Slack Ping scheduler
+          if (activePing) {
+            activePing.timer -= dt;
+            if (activePing.timer <= 0) {
+              clearActivePing();
+              pingCooldown = 7 + Math.random() * 5;
+            }
+          } else {
+            pingCooldown -= dt;
+            if (pingCooldown <= 0) triggerRandomPing();
+          }
+
+          var baseDrop = Math.max(0.13, 0.78 - (level - 1) * 0.085);
+          var dropInterval = zenTimer > 0 ? baseDrop * 2.1 : baseDrop;
+          dropTimer += dt;
+          if (dropTimer >= dropInterval) {
+            dropTimer = 0;
+            if (!collides(current.matrix, current.x, current.y + 1)) {
+              current.y += 1;
+            } else {
+              lockPiece();
+            }
+          }
+        }
+
+        drawBoard();
+        drawCeoCam();
+        requestAnimationFrame(frame);
+      }
+
+      // --- Keyboard ---
+      window.addEventListener("keydown", function (e) {
+        if (state !== "PLAYING") return;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(e.key) !== -1) {
+          e.preventDefault();
+        }
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          movePiece(-1);
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          movePiece(1);
+        } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+          rotatePiece();
+        } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          softDrop();
+        } else if (e.key === " ") {
+          hardDrop();
+        } else if (e.key === "c" || e.key === "C" || e.key === "Shift") {
+          holdCurrentPiece();
+        } else if (e.key === "x" || e.key === "X" || e.key === "e" || e.key === "E") {
+          useDeclineNuke();
+        } else if (e.key === "z" || e.key === "Z") {
+          useZenMode();
+        }
+      });
+
+      // --- Board Pointer & Touch Interactivity ---
+      var activePointerId = null;
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var touchLastX = 0;
+      var touchDidMove = false;
+      var touchDidDrop = false;
+
+      boardCanvas.addEventListener("pointerdown", function (e) {
+        if (state !== "PLAYING" || activePointerId !== null) return;
+        ensureAudio();
+        activePointerId = e.pointerId;
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+        touchLastX = e.clientX;
+        touchDidMove = false;
+        touchDidDrop = false;
+      });
+
+      boardCanvas.addEventListener("pointermove", function (e) {
+        var rect = boardCanvas.getBoundingClientRect();
+        var col = Math.floor((e.clientX - rect.left) / cellSize);
+        hoverCol = col >= 0 && col < COLS ? col : null;
+
+        if (state !== "PLAYING" || e.pointerId !== activePointerId) return;
+        if (e.buttons === 0 && e.pointerType === "mouse") return;
+
+        var dx = e.clientX - touchLastX;
+        var dy = e.clientY - touchStartY;
+        if (Math.abs(dx) >= cellSize * 0.85) {
+          movePiece(dx > 0 ? 1 : -1);
+          touchLastX = e.clientX;
+          touchDidMove = true;
+        }
+        if (!touchDidDrop && dy > cellSize * 2.4 && dy > Math.abs(e.clientX - touchStartX) * 1.3) {
+          hardDrop();
+          touchDidDrop = true;
+          touchDidMove = true;
+        }
+      });
+
+      boardCanvas.addEventListener("pointerleave", function () {
+        hoverCol = null;
+      });
+
+      function endBoardPointer(e) {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        if (state !== "PLAYING") return;
+        var totalMove = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY);
+        if (!touchDidMove && totalMove < 12) {
+          rotatePiece();
+        }
+      }
+
+      boardCanvas.addEventListener("pointerup", endBoardPointer);
+      boardCanvas.addEventListener("pointercancel", endBoardPointer);
+
+      // --- UI Button Wiring ---
+      btnLeft.addEventListener("click", function () { ensureAudio(); movePiece(-1); });
+      btnRight.addEventListener("click", function () { ensureAudio(); movePiece(1); });
+      btnRotate.addEventListener("click", function () { ensureAudio(); rotatePiece(); });
+      btnDrop.addEventListener("click", function () { ensureAudio(); hardDrop(); });
+      btnHoldMob.addEventListener("click", function () { ensureAudio(); holdCurrentPiece(); });
+      btnZenMob.addEventListener("click", function () { ensureAudio(); useZenMode(); });
+      btnDeclineMob.addEventListener("click", function () { ensureAudio(); useDeclineNuke(); });
+
+      holdBtn.addEventListener("click", function () { ensureAudio(); holdCurrentPiece(); });
+      declineBtn.addEventListener("click", function () { ensureAudio(); useDeclineNuke(); });
+      zenBtn.addEventListener("click", function () { ensureAudio(); useZenMode(); });
+
+      ceoBribeBtn.addEventListener("click", handleCeoBribe);
+      pingActionBtn.addEventListener("click", handlePingAction);
+      mobilePingBtn.addEventListener("click", handlePingAction);
+
+      muteBtn.addEventListener("click", function () {
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? "Sound: Off" : "Sound: On";
+        muteBtn.setAttribute("aria-pressed", String(isMuted));
+        if (!isMuted) {
+          ensureAudio();
+          playTone(540, 700, 0.08, "triangle", 0.1, 0);
+        }
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        var blob = new Blob([PRISTINE_HTML], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "calendar-tetris.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        downloadBtn.textContent = "Downloaded!";
+        setTimeout(function () { downloadBtn.textContent = "Download"; }, 1600);
+      });
+
+      restartTopBtn.addEventListener("click", function () { ensureAudio(); resetGame(false); });
+      startBtn.addEventListener("click", function () { ensureAudio(); resetGame(false); });
+      endlessBtn.addEventListener("click", function () { ensureAudio(); resetGame(true); });
+
+      window.addEventListener("resize", resizeBoard);
+
+      // --- Init ---
+      grid = createGrid();
+      resizeBoard();
+      drawMiniPreviews();
+      updateHUD();
+      requestAnimationFrame(frame);
+    })();
+  </script></body></html>
